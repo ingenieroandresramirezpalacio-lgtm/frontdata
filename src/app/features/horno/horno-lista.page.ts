@@ -10,8 +10,7 @@ import { EstadoVacioComponent } from '../../ui/estado-vacio.component';
 import { TarjetaComponent } from '../../ui/tarjeta.component';
 
 /**
- * Punto de entrada del operario de horno: solo las ordenes que estan En
- * produccion, porque son las unicas a las que puede registrarles datos.
+ * Panel de operador de horno: Órdenes activas en producción para registro rápido en planta.
  */
 @Component({
   selector: 'app-horno-lista',
@@ -26,39 +25,82 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
   ],
   template: `
     <div class="space-y-6">
-      <header>
-        <h1 class="text-2xl font-bold text-slate-800">Registro de horno</h1>
-        <p class="mt-1 text-slate-500">
-          Elige la orden que estás friyendo para registrar la tanda.
-        </p>
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Operación de Hornos</h1>
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              En Vivo
+            </span>
+          </div>
+          <p class="mt-1 text-sm text-slate-500 font-medium">
+            Selecciona la orden activa en tu línea para registrar bultos crudos, temperaturas y niveles de aceite.
+          </p>
+        </div>
       </header>
 
       @if (cargando()) {
-        <app-cargando />
+        <app-cargando texto="Consultando órdenes en producción…" />
       } @else if (ordenes().length === 0) {
         <app-tarjeta [sinRelleno]="true">
           <app-estado-vacio
             titulo="No hay órdenes en producción"
-            descripcion="Cuando el supervisor inicie una orden en tu horno, aparecerá aquí."
+            descripcion="Cuando el supervisor autorice e inicie una orden en tu línea de fritura, aparecerá aquí inmediatamente."
           />
         </app-tarjeta>
       } @else {
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           @for (orden of ordenes(); track orden.id) {
-            <app-tarjeta>
-              <p class="text-sm font-semibold text-marca-700">{{ orden.horno.nombre }}</p>
-              <p class="mt-1 text-lg font-bold text-slate-800">{{ orden.numero_orden }}</p>
-              <p class="text-slate-600">{{ orden.producto.nombre_comercial }}</p>
-              <p class="mt-1 text-sm text-slate-500">
-                {{ orden.cantidad_programada | number: '1.0-2' }} kg programados ·
-                {{ orden.turno.nombre }}
-              </p>
-              <div class="mt-4">
-                <a [routerLink]="['/horno', orden.id]">
-                  <app-boton tamano="grande" [anchoCompleto]="true">Registrar tanda</app-boton>
+            <div class="group relative flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:border-slate-300 hover:shadow-md">
+              <div>
+                <!-- Top metadata -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="inline-flex items-center gap-1.5 rounded-xl bg-marca-50 px-3 py-1 text-xs font-extrabold text-marca-800 border border-marca-200/60">
+                    <span>♨️</span> {{ orden.horno.nombre }}
+                  </span>
+                  <span class="font-mono font-bold text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/70">
+                    #{{ orden.numero_orden }}
+                  </span>
+                </div>
+
+                <!-- Product info -->
+                <h2 class="text-xl font-black tracking-tight text-slate-900 leading-snug">
+                  {{ orden.producto.nombre_comercial }}
+                </h2>
+                <p class="mt-1 text-xs font-semibold text-slate-500">
+                  {{ orden.categoria.nombre }}
+                </p>
+
+                <!-- Metric box -->
+                <div class="mt-4 rounded-2xl bg-slate-50 p-3.5 border border-slate-200/60 flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Programado</span>
+                    <span class="font-mono font-extrabold text-slate-900 text-base">
+                      {{ orden.cantidad_programada | number: '1.0-2' }} <span class="text-xs font-medium text-slate-500 font-sans">kg</span>
+                    </span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Turno</span>
+                    <span class="text-xs font-bold text-slate-700">
+                      {{ orden.turno.nombre }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <div class="mt-5">
+                <a [routerLink]="['/horno', orden.id]" class="block">
+                  <app-boton tamano="grande" [anchoCompleto]="true" variante="primario">
+                    <span class="flex items-center justify-center gap-2">
+                      <span>Registrar Tanda</span>
+                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                    </span>
+                  </app-boton>
                 </a>
               </div>
-            </app-tarjeta>
+            </div>
           }
         </div>
       }
@@ -81,3 +123,4 @@ export class HornoListaPage {
     });
   }
 }
+

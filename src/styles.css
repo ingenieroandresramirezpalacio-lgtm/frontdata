@@ -1,92 +1,95 @@
 /* ---------------------------------------------------------------------------
-   DATACONTROL - hoja de estilos global
-
-   Aqui vive el "lenguaje visual" de la app: colores, tipografia y las pocas
-   clases compuestas que se repiten en todas las pantallas. Ningun componente
-   inventa colores por su cuenta: todos usan estos tokens.
-
-   La app la usan operarios de planta, muchas veces con guantes y en un
-   celular o tablet: por eso los botones y campos son grandes (min 44px de
-   alto) y el contraste es alto.
+   DATACONTROL - Hoja de estilos global y Sistema de Diseño Industrial
+   Fritomix SAS - Planta de Producción
 --------------------------------------------------------------------------- */
 
 @import 'tailwindcss';
 
 @theme {
-  /* Marca: el naranja/ambar de la papa frita sobre gris industrial. */
-  --color-marca-50: #fff8ed;
-  --color-marca-100: #ffefd4;
-  --color-marca-200: #ffdaa8;
-  --color-marca-300: #ffbe71;
-  --color-marca-400: #ff9738;
-  --color-marca-500: #fe7a12;
-  --color-marca-600: #ef5d08;
-  --color-marca-700: #c64409;
-  --color-marca-800: #9d3610;
-  --color-marca-900: #7e2f10;
+  /* Marca: Naranja tostado artesanal de papa frita de alta calidad */
+  --color-marca-50: #fff8eb;
+  --color-marca-100: #feefc7;
+  --color-marca-200: #fedb88;
+  --color-marca-300: #fdbe49;
+  --color-marca-400: #fb9e1b;
+  --color-marca-500: #f47906;
+  --color-marca-600: #d85702;
+  --color-marca-700: #b33c05;
+  --color-marca-800: #8f2f0c;
+  --color-marca-900: #74270d;
+  --color-marca-950: #421102;
 
-  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    /* Evita el zoom raro al enfocar campos en celulares. */
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-slate-100 text-slate-800 antialiased;
+    @apply bg-slate-50 text-slate-800 antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
-  /* El foco siempre visible: hay gente usando la app con teclado. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-marca-600;
+    @apply outline-2 outline-offset-2 outline-marca-500 ring-2 ring-marca-500/20;
   }
 }
 
 @layer components {
-  /* Campos de formulario: se usan tanto que merecen una clase propia. */
+  /* Campos de formulario optimizados para ergonomia táctil y alta precisión */
   .campo {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base
-           text-slate-900 shadow-sm transition placeholder:text-slate-400
-           focus:border-marca-500 focus:ring-2 focus:ring-marca-200 focus:outline-none
-           disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
+    @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium
+           text-slate-900 shadow-xs transition-all duration-150 placeholder:text-slate-400
+           hover:border-slate-300 focus:border-marca-500 focus:bg-white focus:ring-4
+           focus:ring-marca-500/15 focus:outline-none
+           disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200;
   }
 
   .campo-invalido {
-    @apply border-red-400 focus:border-red-500 focus:ring-red-200;
+    @apply border-rose-300 bg-rose-50/20 text-rose-900 focus:border-rose-500 focus:ring-rose-500/20;
   }
 
   .etiqueta {
-    @apply mb-1.5 block text-sm font-semibold text-slate-700;
+    @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600;
   }
 
   .ayuda {
-    @apply mt-1 text-sm text-slate-500;
+    @apply mt-1 text-xs text-slate-500 leading-relaxed;
   }
 
   .error-campo {
-    @apply mt-1 text-sm font-medium text-red-600;
+    @apply mt-1 text-xs font-semibold text-rose-600 flex items-center gap-1;
   }
 
+  /* Tarjeta industrial de alta definición */
   .tarjeta {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-200;
   }
 
+  /* Tablas de producción */
   .tabla {
     @apply w-full border-collapse text-left text-sm;
   }
 
   .tabla thead th {
-    @apply border-b border-slate-200 bg-slate-50 px-4 py-3 font-semibold whitespace-nowrap
-           text-slate-600;
+    @apply border-b border-slate-200 bg-slate-50/90 px-4 py-3.5 text-xs font-bold uppercase tracking-wider
+           text-slate-500 whitespace-nowrap;
   }
 
   .tabla tbody td {
-    @apply border-b border-slate-100 px-4 py-3 align-middle text-slate-700;
+    @apply border-b border-slate-100 px-4 py-3.5 align-middle text-slate-700 font-medium;
+  }
+
+  .tabla tbody tr {
+    @apply transition-colors duration-100;
   }
 
   .tabla tbody tr:hover {
-    @apply bg-marca-50/50;
+    @apply bg-slate-50/80;
   }
 }
+

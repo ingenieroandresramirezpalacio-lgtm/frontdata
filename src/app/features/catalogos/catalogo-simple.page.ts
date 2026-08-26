@@ -41,35 +41,38 @@ interface Textos {
   template: `
     <div class="mx-auto max-w-3xl space-y-6">
       <header>
-        <a routerLink="/catalogos" class="text-sm font-semibold text-marca-700 hover:underline"
-          >← Volver a catálogos</a
-        >
-        <h1 class="mt-2 text-2xl font-bold text-slate-800">{{ textos().titulo }}</h1>
-        <p class="mt-1 text-slate-500">{{ textos().descripcion }}</p>
+        <a routerLink="/catalogos" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+          Volver a catálogos
+        </a>
+        <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ textos().titulo }}</h1>
+        <p class="mt-1 text-sm text-slate-500 font-medium">{{ textos().descripcion }}</p>
       </header>
 
-      <app-tarjeta [titulo]="editando() ? 'Corregir ' + textos().singular : 'Agregar ' + textos().singular">
-        <form [formGroup]="formulario" (ngSubmit)="guardar()" class="flex flex-wrap items-end gap-3">
-          <div class="min-w-56 flex-1">
-            <label class="etiqueta" for="nombre">Nombre</label>
-            <input id="nombre" type="text" class="campo" formControlName="nombre" />
+      <app-tarjeta [titulo]="editando() ? 'Modificar ' + textos().singular : 'Agregar ' + textos().singular">
+        <form [formGroup]="formulario" (ngSubmit)="guardar()" class="flex flex-wrap items-end gap-4">
+          <div class="min-w-64 flex-1">
+            <label class="etiqueta" for="nombre">Nombre de {{ textos().singular }}</label>
+            <input id="nombre" type="text" placeholder="Ej. Nombre…" class="campo" formControlName="nombre" />
           </div>
-          <label class="flex h-11 items-center gap-2 text-sm font-medium">
-            <input type="checkbox" formControlName="activo" class="h-4 w-4" />
+          <label class="flex h-11 items-center gap-2.5 text-sm font-bold text-slate-800 cursor-pointer select-none">
+            <input type="checkbox" formControlName="activo" class="h-5 w-5 rounded border-slate-300 text-marca-600 focus:ring-marca-500" />
             Activo
           </label>
-          <app-boton tipo="submit" [cargando]="enviando()">
-            {{ editando() ? 'Guardar' : 'Agregar' }}
-          </app-boton>
-          @if (editando()) {
-            <app-boton variante="secundario" (click)="cancelarEdicion()">Cancelar</app-boton>
-          }
+          <div class="flex items-center gap-2">
+            <app-boton tipo="submit" variante="primario" [cargando]="enviando()">
+              {{ editando() ? 'Guardar' : 'Agregar' }}
+            </app-boton>
+            @if (editando()) {
+              <app-boton variante="secundario" (click)="cancelarEdicion()">Cancelar</app-boton>
+            }
+          </div>
         </form>
       </app-tarjeta>
 
       <app-tarjeta [sinRelleno]="true">
         @if (cargando()) {
-          <app-cargando />
+          <app-cargando texto="Cargando catálogo…" />
         } @else {
           <table class="tabla">
             <thead>
@@ -82,25 +85,31 @@ interface Textos {
             <tbody>
               @for (item of items(); track item.id) {
                 <tr>
-                  <td class="font-medium text-slate-800">{{ item.nombre }}</td>
+                  <td class="font-bold text-slate-900">{{ item.nombre }}</td>
                   <td>
                     @if (item.activo) {
-                      <span class="text-emerald-700">Activo</span>
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200/60">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                        Activo
+                      </span>
                     } @else {
-                      <span class="text-slate-400">Inactivo</span>
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-500 border border-slate-200">
+                        <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                        Inactivo
+                      </span>
                     }
                   </td>
                   <td class="space-x-3 text-right whitespace-nowrap">
                     <button
                       type="button"
-                      class="font-semibold text-marca-700 hover:underline"
+                      class="font-bold text-xs text-marca-700 hover:text-marca-900 transition"
                       (click)="editar(item)"
                     >
                       Corregir
                     </button>
                     <button
                       type="button"
-                      class="font-semibold text-red-600 hover:underline"
+                      class="font-bold text-xs text-red-600 hover:text-red-800 transition"
                       (click)="aEliminar.set(item)"
                     >
                       Eliminar
@@ -109,8 +118,8 @@ interface Textos {
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="3" class="px-5 py-8 text-center text-slate-400">
-                    Todavía no hay nada aquí.
+                  <td colspan="3" class="px-5 py-8 text-center text-slate-400 font-medium">
+                    Todavía no hay registros en este catálogo.
                   </td>
                 </tr>
               }

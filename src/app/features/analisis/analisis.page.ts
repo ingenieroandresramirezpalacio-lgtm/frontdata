@@ -39,16 +39,31 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
   ],
   template: `
     <div class="space-y-6">
-      <header>
-        <h1 class="text-2xl font-bold text-slate-800">Análisis</h1>
-        <p class="mt-1 text-slate-500">
-          Los cálculos ignoran lo eliminado y no inventan valores: si a una tanda le falta la
-          densidad del aceite, esa parte simplemente no suma.
-        </p>
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Métricas & Análisis KPI</h1>
+          <p class="mt-1 text-sm text-slate-500 font-medium max-w-2xl">
+            Indicadores de rendimiento, absorción de aceite, balance de masa y desperdicios calculados sobre datos reales de planta.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <app-boton variante="secundario" (click)="exportar('csv')">
+            <span class="flex items-center gap-1.5">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              CSV
+            </span>
+          </app-boton>
+          <app-boton variante="acento" (click)="exportar('xlsx')">
+            <span class="flex items-center gap-1.5">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              Excel (.xlsx)
+            </span>
+          </app-boton>
+        </div>
       </header>
 
       <!-- Filtros -->
-      <app-tarjeta titulo="Filtros">
+      <app-tarjeta titulo="Filtros de Análisis">
         <form [formGroup]="formulario" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label class="etiqueta" for="desde">Desde</label>
@@ -113,105 +128,118 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
             </select>
           </div>
 
-          <div class="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-4">
-            <app-boton (click)="consultar()" [cargando]="consultando()">Aplicar filtros</app-boton>
-            <app-boton variante="secundario" (click)="limpiar()">Limpiar</app-boton>
-            <app-boton variante="secundario" (click)="exportar('csv')">Exportar CSV</app-boton>
-            <app-boton variante="secundario" (click)="exportar('xlsx')">Exportar Excel</app-boton>
+          <div class="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4 pt-2 border-t border-slate-100">
+            <app-boton (click)="consultar()" [cargando]="consultando()">
+              Aplicar Filtros
+            </app-boton>
+            <app-boton variante="secundario" (click)="limpiar()">
+              Limpiar Filtros
+            </app-boton>
           </div>
         </form>
       </app-tarjeta>
 
       @if (cargando()) {
-        <app-cargando texto="Calculando indicadores…" />
+        <app-cargando texto="Calculando indicadores consolidados…" />
       } @else if (indicadores(); as datos) {
-        <!-- Totales -->
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <app-indicador nombre="Órdenes" [valor]="datos.numero_ordenes" />
-          <app-indicador nombre="Papa cruda" [valor]="datos.kg_crudos" unidad="kg" />
-          <app-indicador nombre="Papa frita" [valor]="datos.kg_papa_frita" unidad="kg" />
-          <app-indicador nombre="Aceite consumido" [valor]="datos.kg_aceite" unidad="kg" />
+        <!-- Totales KPIs con tonos -->
+        <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <app-indicador nombre="Órdenes Procesadas" [valor]="datos.numero_ordenes" tono="neutral" />
+          <app-indicador nombre="Materia Prima (Cruda)" [valor]="datos.kg_crudos" unidad="kg" tono="marca" />
+          <app-indicador nombre="Producto Terminado (Frita)" [valor]="datos.kg_papa_frita" unidad="kg" tono="verde" />
+          <app-indicador nombre="Aceite Consumido" [valor]="datos.kg_aceite" unidad="kg" tono="ambar" />
           <app-indicador
-            nombre="Rendimiento"
+            nombre="Rendimiento Global"
             [valor]="datos.rendimiento_porcentaje"
             unidad="%"
+            tono="verde"
             faltante="Faltan datos de horno o saborizado"
           />
           <app-indicador
-            nombre="Absorción de aceite"
+            nombre="Absorción de Aceite"
             [valor]="datos.porcentaje_absorcion_aceite"
             unidad="%"
+            tono="ambar"
             faltante="Falta densidad o papa frita"
           />
           <app-indicador
-            nombre="Aceite por bulto"
+            nombre="Aceite por Bulto"
             [valor]="datos.aceite_por_bulto"
             unidad="kg"
+            tono="azul"
             faltante="Faltan bultos o densidad"
           />
-          <app-indicador nombre="Desperdicio" [valor]="datos.kg_desperdicio" unidad="kg" />
+          <app-indicador nombre="Desperdicio Total" [valor]="datos.kg_desperdicio" unidad="kg" tono="neutral" />
         </div>
 
         <!-- Graficas -->
-        <div class="grid gap-4 lg:grid-cols-2">
-          <app-tarjeta titulo="Producción por horno">
+        <div class="grid gap-5 lg:grid-cols-2">
+          <app-tarjeta titulo="Producción por Horno" subtitulo="Distribución de kilogramos procesados">
             <app-grafica-barras [datos]="datos.por_horno" />
           </app-tarjeta>
-          <app-tarjeta titulo="Producción por turno">
+          <app-tarjeta titulo="Producción por Turno" subtitulo="Kilogramos generados por turno de trabajo">
             <app-grafica-barras [datos]="datos.por_turno" />
           </app-tarjeta>
-          <app-tarjeta titulo="Producción por producto (top 10)">
+          <app-tarjeta titulo="Top Productos" subtitulo="Los 10 productos con mayor volumen de producción">
             <app-grafica-barras [datos]="datos.por_producto" />
           </app-tarjeta>
-          <app-tarjeta titulo="Desperdicio por tipo">
+          <app-tarjeta titulo="Desperdicio por Tipo" subtitulo="Causas principales de mermas y descartes">
             <app-grafica-barras [datos]="datos.por_tipo_desperdicio" />
           </app-tarjeta>
         </div>
 
         <!-- Un cuadro por categoria -->
         @if (porCategoria().length > 0) {
-          <div class="grid gap-4 lg:grid-cols-2">
-            @for (categoria of porCategoria(); track categoria.categoria_id) {
-              <app-tarjeta
-                [titulo]="categoria.categoria_nombre"
-                [subtitulo]="categoria.numero_ordenes + ' orden(es)'"
-              >
-                <div class="grid grid-cols-2 gap-3">
-                  <app-indicador nombre="Papa cruda" [valor]="categoria.kg_crudos" unidad="kg" />
-                  <app-indicador nombre="Papa frita" [valor]="categoria.kg_papa_frita" unidad="kg" />
-                  <app-indicador
-                    nombre="Rendimiento"
-                    [valor]="categoria.rendimiento_porcentaje"
-                    unidad="%"
-                    faltante="Sin datos suficientes"
-                  />
-                  <app-indicador
-                    nombre="Absorción"
-                    [valor]="categoria.porcentaje_absorcion_aceite"
-                    unidad="%"
-                    faltante="Sin datos suficientes"
-                  />
-                </div>
-                @if (categoria.sabores_usados.length > 0) {
-                  <div class="mt-4">
-                    <p class="mb-2 text-sm font-semibold text-slate-600">Sabores usados</p>
-                    <app-grafica-barras [datos]="categoria.sabores_usados" />
+          <div class="space-y-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">Desempeño por Categoría</h2>
+              <p class="text-xs text-slate-500 font-medium">Métricas segmentadas por línea de producto</p>
+            </div>
+            <div class="grid gap-4 lg:grid-cols-2">
+              @for (categoria of porCategoria(); track categoria.categoria_id) {
+                <app-tarjeta
+                  [titulo]="categoria.categoria_nombre"
+                  [subtitulo]="categoria.numero_ordenes + ' orden(es) registrada(s)'"
+                >
+                  <div class="grid grid-cols-2 gap-3">
+                    <app-indicador nombre="Cruda" [valor]="categoria.kg_crudos" unidad="kg" tono="marca" />
+                    <app-indicador nombre="Frita" [valor]="categoria.kg_papa_frita" unidad="kg" tono="verde" />
+                    <app-indicador
+                      nombre="Rendimiento"
+                      [valor]="categoria.rendimiento_porcentaje"
+                      unidad="%"
+                      tono="verde"
+                      faltante="Sin datos suficientes"
+                    />
+                    <app-indicador
+                      nombre="Absorción"
+                      [valor]="categoria.porcentaje_absorcion_aceite"
+                      unidad="%"
+                      tono="ambar"
+                      faltante="Sin datos suficientes"
+                    />
                   </div>
-                }
-              </app-tarjeta>
-            }
+                  @if (categoria.sabores_usados.length > 0) {
+                    <div class="mt-5 border-t border-slate-100 pt-4">
+                      <p class="mb-3 text-xs font-bold text-slate-700 uppercase tracking-wider">Sabores Aplicados</p>
+                      <app-grafica-barras [datos]="categoria.sabores_usados" />
+                    </div>
+                  }
+                </app-tarjeta>
+              }
+            </div>
           </div>
         }
 
         <!-- Detalle por tanda -->
         <app-tarjeta
           titulo="Detalle por tanda de horno"
-          subtitulo="Los kg de papa frita se registran por orden completa: si una orden tuvo varias tandas, cada fila usa el total de la orden."
+          subtitulo="Registro cronológico y parámetros operativos por cada bache procesado"
           [sinRelleno]="true"
         >
           @if (baches().length === 0) {
             <p class="px-5 py-8 text-center text-sm text-slate-400">
-              No hay tandas para estos filtros.
+              No hay tandas registradas para estos filtros.
             </p>
           } @else {
             <div class="overflow-x-auto">
@@ -233,38 +261,38 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
                 </thead>
                 <tbody>
                   @for (fila of baches(); track fila.registro_id) {
-                    <tr>
-                      <td class="font-semibold whitespace-nowrap">{{ fila.numero_orden }}</td>
-                      <td class="whitespace-nowrap">{{ fila.fecha | date: 'dd/MM/yyyy' }}</td>
-                      <td class="whitespace-nowrap">{{ fila.horno }}</td>
-                      <td>{{ fila.producto }}</td>
-                      <td class="tabular-nums">{{ fila.cantidad_bultos | number: '1.0-2' }}</td>
-                      <td class="tabular-nums">{{ fila.kg_crudos | number: '1.0-2' }}</td>
-                      <td class="tabular-nums">
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                      <td class="font-mono font-bold text-xs whitespace-nowrap text-slate-900">#{{ fila.numero_orden }}</td>
+                      <td class="whitespace-nowrap font-mono text-xs text-slate-600">{{ fila.fecha | date: 'dd/MM/yyyy' }}</td>
+                      <td class="whitespace-nowrap text-xs font-semibold text-slate-700">{{ fila.horno }}</td>
+                      <td class="font-medium text-slate-800">{{ fila.producto }}</td>
+                      <td class="tabular-nums font-mono text-xs text-slate-700">{{ fila.cantidad_bultos | number: '1.0-2' }}</td>
+                      <td class="tabular-nums font-mono font-semibold text-xs text-slate-900">{{ fila.kg_crudos | number: '1.0-2' }}</td>
+                      <td class="tabular-nums font-mono text-xs text-slate-700">
                         {{ fila.kg_aceite !== null ? (fila.kg_aceite | number: '1.0-2') : '—' }}
                       </td>
-                      <td class="tabular-nums">
+                      <td class="tabular-nums font-mono text-xs text-slate-700">
                         {{
                           fila.temperatura_aceite_c !== null
-                            ? (fila.temperatura_aceite_c | number: '1.0-1')
+                            ? (fila.temperatura_aceite_c | number: '1.0-1') + '°C'
                             : '—'
                         }}
                       </td>
-                      <td class="tabular-nums">
+                      <td class="tabular-nums font-mono font-bold text-xs text-emerald-700">
                         {{
                           fila.rendimiento_porcentaje !== null
                             ? (fila.rendimiento_porcentaje | number: '1.0-2') + '%'
                             : '—'
                         }}
                       </td>
-                      <td class="tabular-nums">
+                      <td class="tabular-nums font-mono text-xs text-amber-700">
                         {{
                           fila.porcentaje_absorcion_aceite !== null
                             ? (fila.porcentaje_absorcion_aceite | number: '1.0-2') + '%'
                             : '—'
                         }}
                       </td>
-                      <td class="tabular-nums">{{ fila.duracion_horas | number: '1.0-2' }} h</td>
+                      <td class="tabular-nums font-mono text-xs text-slate-600">{{ fila.duracion_horas | number: '1.0-2' }} h</td>
                     </tr>
                   }
                 </tbody>

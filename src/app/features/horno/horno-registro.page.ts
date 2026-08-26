@@ -35,120 +35,132 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
   ],
   template: `
     @if (cargando()) {
-      <app-cargando />
+      <app-cargando texto="Cargando estación de fritura…" />
     } @else if (detalle(); as datos) {
       <div class="mx-auto max-w-3xl space-y-6">
         <header>
-          <a routerLink="/horno" class="text-sm font-semibold text-marca-700 hover:underline"
-            >← Volver</a
-          >
-          <h1 class="mt-2 text-2xl font-bold text-slate-800">
-            {{ editandoId() ? 'Corregir tanda' : 'Registrar tanda' }}
+          <a routerLink="/horno" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+            Volver a órdenes de horno
+          </a>
+          <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            {{ editandoId() ? 'Corregir Tanda de Horno' : 'Registro de Tanda de Fritura' }}
           </h1>
-          <p class="mt-1 text-slate-500">
-            {{ datos.orden.numero_orden }} · {{ datos.orden.producto.nombre_comercial }} ·
-            {{ datos.orden.horno.nombre }}
+          <p class="mt-1 text-sm font-semibold text-slate-600">
+            Orden <span class="font-mono text-slate-900">#{{ datos.orden.numero_orden }}</span> · {{ datos.orden.producto.nombre_comercial }} · <span class="text-marca-700 font-bold">{{ datos.orden.horno.nombre }}</span>
           </p>
         </header>
 
         <app-tarjeta>
-          <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-5">
+          <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-6">
+            <!-- Horario y Materia Prima -->
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
-                <label class="etiqueta" for="hora_inicio">Hora de inicio</label>
+                <label class="etiqueta" for="hora_inicio">Hora de Inicio</label>
                 <input id="hora_inicio" type="time" class="campo" formControlName="hora_inicio" />
               </div>
               <div>
-                <label class="etiqueta" for="hora_fin">Hora de fin</label>
+                <label class="etiqueta" for="hora_fin">Hora de Fin</label>
                 <input id="hora_fin" type="time" class="campo" formControlName="hora_fin" />
-                <p class="ayuda">Si pasa de medianoche, la app lo entiende sola.</p>
+                <p class="ayuda">Si cruza medianoche, el sistema calcula la duración automáticamente.</p>
               </div>
 
               <div>
-                <label class="etiqueta" for="bultos">Bultos de papa cruda</label>
+                <label class="etiqueta" for="bultos">Bultos de Papa Cruda</label>
                 <input
                   id="bultos"
                   type="number"
                   inputmode="decimal"
                   step="0.01"
                   min="0.01"
+                  placeholder="Ej. 10.00"
                   class="campo"
                   formControlName="cantidad_bultos"
                 />
               </div>
               <div>
-                <label class="etiqueta" for="temperatura">Temperatura del aceite (°C)</label>
+                <label class="etiqueta" for="temperatura">Temperatura del Aceite (°C)</label>
                 <input
                   id="temperatura"
                   type="number"
                   inputmode="decimal"
                   step="0.1"
                   min="0"
+                  placeholder="Ej. 175.5"
                   class="campo"
                   formControlName="temperatura_aceite_c"
                 />
               </div>
 
               <div>
-                <label class="etiqueta" for="op_seleccion">Operarios de selección</label>
+                <label class="etiqueta" for="op_seleccion">Operarios en Selección</label>
                 <input
                   id="op_seleccion"
                   type="number"
                   inputmode="numeric"
                   min="0"
+                  placeholder="Ej. 2"
                   class="campo"
                   formControlName="operarios_seleccion"
                 />
               </div>
               <div>
-                <label class="etiqueta" for="op_horno">Operarios del horno</label>
+                <label class="etiqueta" for="op_horno">Operarios en Horno</label>
                 <input
                   id="op_horno"
                   type="number"
                   inputmode="numeric"
                   min="0"
+                  placeholder="Ej. 1"
                   class="campo"
                   formControlName="operarios_horno"
                 />
               </div>
 
               <div>
-                <label class="etiqueta" for="nivel_inicial">Nivel inicial del aceite (cm)</label>
+                <label class="etiqueta" for="nivel_inicial">Nivel Inicial de Aceite (cm)</label>
                 <input
                   id="nivel_inicial"
                   type="number"
                   inputmode="decimal"
                   step="0.01"
                   min="0"
+                  placeholder="Ej. 45.00"
                   class="campo"
                   formControlName="nivel_aceite_inicial_cm"
                 />
               </div>
               <div>
-                <label class="etiqueta" for="nivel_final">Nivel final del aceite (cm)</label>
+                <label class="etiqueta" for="nivel_final">Nivel Final de Aceite (cm)</label>
                 <input
                   id="nivel_final"
                   type="number"
                   inputmode="decimal"
                   step="0.01"
                   min="0"
+                  placeholder="Ej. 42.50"
                   class="campo"
                   formControlName="nivel_aceite_final_cm"
                 />
-                <p class="ayuda">Diferencia: {{ diferenciaAceite() | number: '1.0-2' }} cm</p>
+                <p class="ayuda font-mono font-semibold text-slate-700">
+                  Consumo estimado: {{ diferenciaAceite() | number: '1.0-2' }} cm
+                </p>
               </div>
             </div>
 
-            <fieldset class="rounded-lg border border-slate-200 p-4">
-              <legend class="px-1 text-sm font-semibold text-slate-700">
-                Desperdicio (si hubo)
-              </legend>
+            <!-- Desperdicio -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                  Registro de Desperdicio (Opcional)
+                </h3>
+              </div>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label class="etiqueta" for="tipo_desperdicio">Tipo</label>
+                  <label class="etiqueta" for="tipo_desperdicio">Tipo de Desperdicio</label>
                   <select
                     id="tipo_desperdicio"
-                    class="campo"
+                    class="campo bg-white"
                     formControlName="tipo_desperdicio_id"
                   >
                     <option [ngValue]="null">Sin desperdicio</option>
@@ -158,73 +170,79 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
                   </select>
                 </div>
                 <div>
-                  <label class="etiqueta" for="cantidad_desperdicio">Cantidad (kg)</label>
+                  <label class="etiqueta" for="cantidad_desperdicio">Cantidad Desperdicio (kg)</label>
                   <input
                     id="cantidad_desperdicio"
                     type="number"
                     inputmode="decimal"
                     step="0.01"
                     min="0"
-                    class="campo"
+                    placeholder="0.00"
+                    class="campo bg-white"
                     formControlName="cantidad_desperdicio_kg"
                   />
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="etiqueta" for="obs_desperdicio">Observación del desperdicio</label>
+                  <label class="etiqueta" for="obs_desperdicio">Motivo u Observación del Desperdicio</label>
                   <input
                     id="obs_desperdicio"
                     type="text"
-                    class="campo"
+                    placeholder="Ej. Papa quemada o defecto de corte"
+                    class="campo bg-white"
                     formControlName="observacion_desperdicio"
                   />
                 </div>
               </div>
-            </fieldset>
+            </div>
 
             <div>
-              <label class="etiqueta" for="observaciones">Observaciones de la tanda</label>
+              <label class="etiqueta" for="observaciones">Observaciones Generales de la Tanda</label>
               <textarea
                 id="observaciones"
                 rows="2"
+                placeholder="Novedades de línea, presión de gas o estado de la materia prima..."
                 class="campo"
                 formControlName="observaciones"
               ></textarea>
             </div>
 
-            <div class="flex flex-wrap gap-3">
-              <app-boton tipo="submit" tamano="grande" [cargando]="enviando()">
-                {{ editandoId() ? 'Guardar corrección' : 'Guardar tanda' }}
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <app-boton tipo="submit" variante="primario" tamano="grande" [cargando]="enviando()">
+                {{ editandoId() ? 'Guardar Corrección' : 'Guardar Tanda' }}
               </app-boton>
               @if (editandoId()) {
                 <app-boton variante="secundario" (click)="cancelarEdicion()">
-                  Cancelar corrección
+                  Cancelar Corrección
                 </app-boton>
               }
             </div>
           </form>
         </app-tarjeta>
 
-        <app-tarjeta titulo="Tandas ya registradas en esta orden" [sinRelleno]="true">
+        <app-tarjeta titulo="Tandas Registradas en esta Orden" [sinRelleno]="true">
           @if (datos.registros_horno.length === 0) {
-            <p class="px-5 py-8 text-center text-sm text-slate-400">Ninguna todavía.</p>
+            <p class="px-5 py-8 text-center text-sm text-slate-400">Todavía no hay tandas registradas.</p>
           } @else {
             <ul class="divide-y divide-slate-100">
               @for (registro of datos.registros_horno; track registro.id) {
-                <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50/70 transition">
                   <div>
-                    <p class="font-semibold text-slate-800">
-                      {{ registro.hora_inicio | date: 'HH:mm' }} –
-                      {{ registro.hora_fin | date: 'HH:mm' }} ·
-                      {{ registro.cantidad_bultos | number: '1.0-2' }} bultos
-                    </p>
-                    <p class="text-sm text-slate-500">
-                      {{ registro.kg_crudos_calculados | number: '1.0-2' }} kg crudos ·
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-slate-700">
+                        {{ registro.hora_inicio | date: 'HH:mm' }} – {{ registro.hora_fin | date: 'HH:mm' }}
+                      </span>
+                      <span class="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800 border border-amber-200/60 font-mono">
+                        {{ registro.cantidad_bultos | number: '1.0-2' }} bultos
+                      </span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500 font-medium">
+                      <span class="font-bold text-slate-800">{{ registro.kg_crudos_calculados | number: '1.0-2' }} kg crudos</span> ·
                       @if (registro.kg_aceite_consumido !== null) {
-                        {{ registro.kg_aceite_consumido | number: '1.0-2' }} kg de aceite
+                        <span class="font-mono text-slate-700 font-bold">{{ registro.kg_aceite_consumido | number: '1.0-2' }} kg aceite</span>
                       } @else {
-                        aceite sin calcular
+                        <span class="text-slate-400">Aceite sin calcular</span>
                       }
-                      · {{ registro.usuario.nombre_completo }}
+                      · Operario: {{ registro.usuario.nombre_completo }}
                     </p>
                   </div>
                   @if (puedeEditar(registro.usuario.id)) {

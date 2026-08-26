@@ -35,137 +35,155 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
   ],
   template: `
     @if (cargando()) {
-      <app-cargando />
+      <app-cargando texto="Cargando estación de saborizado…" />
     } @else if (detalle(); as datos) {
       <div class="mx-auto max-w-3xl space-y-6">
         <header>
-          <a routerLink="/saborizado" class="text-sm font-semibold text-marca-700 hover:underline"
-            >← Volver</a
-          >
-          <h1 class="mt-2 text-2xl font-bold text-slate-800">
-            {{ editandoId() ? 'Corregir recepción' : 'Registrar recepción' }}
+          <a routerLink="/saborizado" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+            Volver a órdenes de saborizado
+          </a>
+          <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            {{ editandoId() ? 'Corregir Recepción de Saborizado' : 'Registro de Recepción & Pesaje' }}
           </h1>
-          <p class="mt-1 text-slate-500">
-            {{ datos.orden.numero_orden }} · {{ datos.orden.producto.nombre_comercial }}
+          <p class="mt-1 text-sm font-semibold text-slate-600">
+            Orden <span class="font-mono text-slate-900">#{{ datos.orden.numero_orden }}</span> · {{ datos.orden.producto.nombre_comercial }} · <span class="text-marca-700 font-bold">{{ datos.orden.horno.nombre }}</span>
           </p>
         </header>
 
         <app-tarjeta>
-          <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-5">
+          <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-6">
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
-                <label class="etiqueta" for="hora_inicio">Hora de inicio</label>
+                <label class="etiqueta" for="hora_inicio">Hora de Inicio</label>
                 <input id="hora_inicio" type="time" class="campo" formControlName="hora_inicio" />
-                <p class="ayuda">Con esta hora la app detecta el turno.</p>
+                <p class="ayuda">La hora detecta automáticamente el turno operativo.</p>
               </div>
               <div>
-                <label class="etiqueta" for="hora_fin">Hora de fin</label>
+                <label class="etiqueta" for="hora_fin">Hora de Fin</label>
                 <input id="hora_fin" type="time" class="campo" formControlName="hora_fin" />
               </div>
               <div>
-                <label class="etiqueta" for="sabor">Sabor aplicado</label>
+                <label class="etiqueta" for="sabor">Sabor Aplicado</label>
                 <select id="sabor" class="campo" formControlName="sabor_id">
-                  <option [ngValue]="null" disabled>Selecciona…</option>
+                  <option [ngValue]="null" disabled>Selecciona el sabor…</option>
                   @for (sabor of sabores(); track sabor.id) {
                     <option [ngValue]="sabor.id">{{ sabor.nombre }}</option>
                   }
                 </select>
                 @if (sabores().length === 0) {
-                  <p class="ayuda text-amber-700">
-                    No hay sabores activos. Pídele al Administrador que los cree en Catálogos.
+                  <p class="ayuda text-amber-700 font-semibold">
+                    ⚠️ No hay sabores activos en catálogos.
                   </p>
                 }
               </div>
               <div>
-                <label class="etiqueta" for="cantidad_sabor">Sabor usado (kg)</label>
+                <label class="etiqueta" for="cantidad_sabor">Cantidad de Sabor Usado (kg)</label>
                 <input
                   id="cantidad_sabor"
                   type="number"
                   inputmode="decimal"
                   step="0.01"
                   min="0.01"
+                  placeholder="Ej. 12.50"
                   class="campo"
                   formControlName="cantidad_sabor_kg"
                 />
               </div>
             </div>
 
-            <fieldset class="rounded-lg border border-slate-200 p-4">
-              <legend class="px-1 text-sm font-semibold text-slate-700">
-                Canastillas pesadas
-              </legend>
-              <p class="mb-3 text-sm text-slate-500">
-                Escribe el peso REAL de cada canastilla, una por una.
-              </p>
+            <!-- Canastillas Pesadas -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                    Canastillas de Papa Frita Pesadas
+                  </h3>
+                  <p class="mt-0.5 text-xs text-slate-500 font-medium">
+                    Ingresa el peso neto exacto de cada canastilla recibida del horno.
+                  </p>
+                </div>
+                <span class="rounded-full bg-slate-200/80 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-700">
+                  {{ pesos.length }} canastilla(s)
+                </span>
+              </div>
 
-              <div class="space-y-2" formArrayName="pesos">
+              <div class="space-y-2.5" formArrayName="pesos">
                 @for (control of pesos.controls; track $index) {
-                  <div class="flex items-center gap-3">
-                    <span class="w-24 shrink-0 text-sm font-semibold text-slate-600">
-                      Canastilla {{ $index + 1 }}
+                  <div class="flex items-center gap-3 rounded-xl bg-white p-2.5 border border-slate-200 shadow-2xs">
+                    <span class="w-28 shrink-0 pl-1 font-mono text-xs font-bold text-slate-700">
+                      Canastilla #{{ $index + 1 }}
                     </span>
                     <input
                       type="number"
                       inputmode="decimal"
                       step="0.01"
                       min="0.01"
-                      class="campo flex-1"
+                      placeholder="0.00"
+                      class="campo flex-1 font-mono font-bold text-slate-900"
                       [formControlName]="$index"
                       [attr.aria-label]="'Peso de la canastilla ' + ($index + 1)"
                     />
-                    <span class="text-sm text-slate-500">kg</span>
+                    <span class="text-xs font-bold text-slate-500 pr-1">kg</span>
                     <button
                       type="button"
-                      class="rounded-md border border-slate-300 px-2.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 transition"
                       (click)="quitarCanastilla($index)"
                       [disabled]="pesos.length === 1"
                       aria-label="Quitar canastilla"
                     >
-                      ×
+                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                   </div>
                 }
               </div>
 
-              <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-200/80">
                 <app-boton variante="secundario" (click)="agregarCanastilla()">
-                  + Agregar canastilla
+                  + Agregar Canastilla
                 </app-boton>
-                <p class="text-base font-bold text-slate-800">
-                  Total recibido: {{ totalKg() | number: '1.0-2' }} kg
-                </p>
+                <div class="rounded-xl bg-emerald-50 px-4 py-2 border border-emerald-200/80 text-right">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">Total Recibido</span>
+                  <span class="font-mono text-lg font-black text-emerald-900">
+                    {{ totalKg() | number: '1.0-2' }} <span class="text-xs font-semibold text-emerald-700">kg</span>
+                  </span>
+                </div>
               </div>
-            </fieldset>
+            </div>
 
-            <div class="flex flex-wrap gap-3">
-              <app-boton tipo="submit" tamano="grande" [cargando]="enviando()">
-                {{ editandoId() ? 'Guardar corrección' : 'Guardar recepción' }}
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <app-boton tipo="submit" variante="primario" tamano="grande" [cargando]="enviando()">
+                {{ editandoId() ? 'Guardar Corrección' : 'Registrar Recepción' }}
               </app-boton>
               @if (editandoId()) {
                 <app-boton variante="secundario" (click)="cancelarEdicion()">
-                  Cancelar corrección
+                  Cancelar Corrección
                 </app-boton>
               }
             </div>
           </form>
         </app-tarjeta>
 
-        <app-tarjeta titulo="Recepciones ya registradas" [sinRelleno]="true">
+        <app-tarjeta titulo="Recepciones Registradas en esta Orden" [sinRelleno]="true">
           @if (datos.recepciones.length === 0) {
-            <p class="px-5 py-8 text-center text-sm text-slate-400">Ninguna todavía.</p>
+            <p class="px-5 py-8 text-center text-sm text-slate-400">Todavía no hay recepciones registradas.</p>
           } @else {
             <ul class="divide-y divide-slate-100">
               @for (recepcion of datos.recepciones; track recepcion.id) {
-                <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50/70 transition">
                   <div>
-                    <p class="font-semibold text-slate-800">
-                      {{ recepcion.hora_inicio | date: 'HH:mm' }} –
-                      {{ recepcion.hora_fin | date: 'HH:mm' }} · {{ recepcion.sabor.nombre }}
-                    </p>
-                    <p class="text-sm text-slate-500">
-                      {{ recepcion.canastillas.length }} canastillas ·
-                      {{ recepcion.kg_recibidos | number: '1.0-2' }} kg ·
-                      {{ recepcion.usuario.nombre_completo }}
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-slate-700">
+                        {{ recepcion.hora_inicio | date: 'HH:mm' }} – {{ recepcion.hora_fin | date: 'HH:mm' }}
+                      </span>
+                      <span class="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800 border border-amber-200/60">
+                        {{ recepcion.sabor.nombre }}
+                      </span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500 font-medium">
+                      <span class="font-bold text-slate-800">{{ recepcion.canastillas.length }} canastillas</span> ·
+                      <span class="font-mono font-bold text-emerald-700">{{ recepcion.kg_recibidos | number: '1.0-2' }} kg netos</span> ·
+                      Operario: {{ recepcion.usuario.nombre_completo }}
                     </p>
                   </div>
                   @if (puedeEditar(recepcion.usuario.id)) {
