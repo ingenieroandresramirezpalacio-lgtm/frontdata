@@ -1,0 +1,92 @@
+/* ---------------------------------------------------------------------------
+   DATACONTROL - hoja de estilos global
+
+   Aqui vive el "lenguaje visual" de la app: colores, tipografia y las pocas
+   clases compuestas que se repiten en todas las pantallas. Ningun componente
+   inventa colores por su cuenta: todos usan estos tokens.
+
+   La app la usan operarios de planta, muchas veces con guantes y en un
+   celular o tablet: por eso los botones y campos son grandes (min 44px de
+   alto) y el contraste es alto.
+--------------------------------------------------------------------------- */
+
+@import 'tailwindcss';
+
+@theme {
+  /* Marca: el naranja/ambar de la papa frita sobre gris industrial. */
+  --color-marca-50: #fff8ed;
+  --color-marca-100: #ffefd4;
+  --color-marca-200: #ffdaa8;
+  --color-marca-300: #ffbe71;
+  --color-marca-400: #ff9738;
+  --color-marca-500: #fe7a12;
+  --color-marca-600: #ef5d08;
+  --color-marca-700: #c64409;
+  --color-marca-800: #9d3610;
+  --color-marca-900: #7e2f10;
+
+  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    /* Evita el zoom raro al enfocar campos en celulares. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+
+  /* El foco siempre visible: hay gente usando la app con teclado. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-marca-600;
+  }
+}
+
+@layer components {
+  /* Campos de formulario: se usan tanto que merecen una clase propia. */
+  .campo {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base
+           text-slate-900 shadow-sm transition placeholder:text-slate-400
+           focus:border-marca-500 focus:ring-2 focus:ring-marca-200 focus:outline-none
+           disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
+  }
+
+  .campo-invalido {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-200;
+  }
+
+  .etiqueta {
+    @apply mb-1.5 block text-sm font-semibold text-slate-700;
+  }
+
+  .ayuda {
+    @apply mt-1 text-sm text-slate-500;
+  }
+
+  .error-campo {
+    @apply mt-1 text-sm font-medium text-red-600;
+  }
+
+  .tarjeta {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+
+  .tabla {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .tabla thead th {
+    @apply border-b border-slate-200 bg-slate-50 px-4 py-3 font-semibold whitespace-nowrap
+           text-slate-600;
+  }
+
+  .tabla tbody td {
+    @apply border-b border-slate-100 px-4 py-3 align-middle text-slate-700;
+  }
+
+  .tabla tbody tr:hover {
+    @apply bg-marca-50/50;
+  }
+}
