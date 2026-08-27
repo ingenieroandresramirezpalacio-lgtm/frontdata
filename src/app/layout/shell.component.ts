@@ -15,109 +15,110 @@ interface OpcionMenu {
 }
 
 /**
- * Marco de la aplicación: Barra lateral industrial, cabecera de contexto
- * y contenedor principal con alta ergonomía visual.
+ * Marco de la aplicación: Barra lateral refinada, cabecera nítida
+ * y contenedor espacioso con diseño ergonómico de alta legibilidad.
  */
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, AvisosComponent, DatePipe],
   template: `
-    <div class="min-h-screen bg-slate-100/70 lg:flex">
+    <div class="min-h-screen bg-slate-100/70 flex flex-col lg:flex-row font-sans">
       <!-- Mobile Backdrop Overlay -->
       @if (menuAbierto()) {
         <div
-          class="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-xs lg:hidden"
+          class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs lg:hidden transition-opacity"
           (click)="menuAbierto.set(false)"
         ></div>
       }
 
-      <!-- Menú lateral Industrial -->
+      <!-- Menú lateral Sofisticado -->
       <aside
-        class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-950 text-slate-300 transition-transform duration-200 ease-in-out lg:static lg:w-64 lg:shrink-0 lg:translate-x-0 border-r border-slate-800/80 shadow-xl lg:shadow-none"
+        class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-900 text-slate-300 transition-transform duration-200 ease-in-out lg:static lg:w-68 lg:shrink-0 lg:translate-x-0 border-r border-slate-800/80 shadow-2xl lg:shadow-none"
         [class.-translate-x-full]="!menuAbierto()"
         [class.translate-x-0]="menuAbierto()"
       >
         <!-- Logo & Marca -->
-        <div class="flex items-center justify-between border-b border-slate-800/80 px-5 py-4.5 bg-slate-950/50">
-          <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-marca-500 to-marca-600 font-extrabold text-white shadow-md shadow-marca-600/30">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="flex items-center justify-between border-b border-slate-800/80 px-6 py-5 bg-slate-950/40">
+          <div class="flex items-center gap-3.5">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-marca-500 to-marca-600 font-extrabold text-white shadow-md shadow-marca-500/20">
+              <svg class="h-5.5 w-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
               </svg>
             </div>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <p class="text-sm font-extrabold tracking-wider text-white uppercase">{{ appNombre }}</p>
-                <span class="rounded bg-marca-500/20 px-1 py-0.2 text-[9px] font-bold text-marca-400 border border-marca-500/30">PROD</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-black tracking-wider text-white uppercase">{{ appNombre }}</p>
+                <span class="rounded-md bg-marca-500/15 px-1.5 py-0.5 text-[9px] font-bold text-marca-400 border border-marca-500/30">PROD</span>
               </div>
-              <p class="text-[11px] font-medium text-slate-400">Fritomix SAS · Planta</p>
+              <p class="text-xs font-medium text-slate-400">Fritomix SAS · Planta</p>
             </div>
           </div>
           <!-- Close button on mobile -->
           <button
             type="button"
-            class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
             (click)="menuAbierto.set(false)"
+            aria-label="Cerrar menú"
           >
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
         <!-- Indicador de estado de planta -->
-        <div class="mx-3 mt-3.5 mb-1 flex items-center justify-between rounded-xl bg-slate-900/80 px-3 py-2 border border-slate-800/60">
-          <div class="flex items-center gap-2">
-            <span class="relative flex h-2 w-2">
+        <div class="mx-4 mt-4 mb-2 flex items-center justify-between rounded-xl bg-slate-800/50 px-3.5 py-2.5 border border-slate-700/50">
+          <div class="flex items-center gap-2.5">
+            <span class="relative flex h-2.5 w-2.5">
               <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+              <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
             </span>
-            <span class="text-xs font-semibold text-slate-300">Planta en línea</span>
+            <span class="text-xs font-bold text-slate-200">Planta Operativa</span>
           </div>
-          <span class="text-[10px] font-mono font-medium text-slate-400">{{ fechaActual | date: 'HH:mm' }}</span>
+          <span class="text-[11px] font-mono font-semibold text-slate-400">{{ fechaActual | date: 'HH:mm' }}</span>
         </div>
 
-        <!-- Navegación -->
-        <nav class="flex-1 space-y-1.5 px-3 py-3 overflow-y-auto">
-          <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Módulos</p>
+        <!-- Navegación con espaciado amplio -->
+        <nav class="flex-1 space-y-1 px-3.5 py-3 overflow-y-auto">
+          <p class="px-3 pt-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Módulos</p>
           @for (opcion of menuVisible(); track opcion.ruta) {
             <a
               [routerLink]="opcion.ruta"
-              routerLinkActive="bg-gradient-to-r from-marca-600 to-marca-500 text-white font-bold shadow-md shadow-marca-600/20"
+              routerLinkActive="bg-marca-500 text-white font-bold shadow-md shadow-marca-500/25 !text-white active-link"
               [routerLinkActiveOptions]="{ exact: opcion.ruta === '/inicio' }"
               (click)="menuAbierto.set(false)"
-              class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition-all duration-150 hover:bg-slate-900 hover:text-slate-100"
+              class="group flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 transition-all duration-150 hover:bg-slate-800/80 hover:text-white"
             >
-              <span class="flex h-5 w-5 items-center justify-center text-current" [innerHTML]="obtenerSvgIcono(opcion.icono)"></span>
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center text-slate-400 group-hover:text-white group-[.active-link]:text-white transition-colors" [innerHTML]="obtenerSvgIcono(opcion.icono)"></span>
               <span class="truncate">{{ opcion.texto }}</span>
             </a>
           }
         </nav>
 
         <!-- Perfil de Usuario en Barra Lateral -->
-        <div class="border-t border-slate-800/80 bg-slate-950/80 p-3.5">
-          <div class="flex items-center gap-3 rounded-xl bg-slate-900/70 p-2.5 border border-slate-800/60">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-800 font-bold text-xs text-marca-400 border border-slate-700">
+        <div class="border-t border-slate-800/80 bg-slate-950/60 p-4">
+          <div class="flex items-center gap-3 rounded-xl bg-slate-800/60 p-3 border border-slate-700/60">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 font-extrabold text-xs text-marca-400 border border-slate-600/80 shadow-xs">
               {{ inicialesUsuario() }}
             </div>
             <div class="min-w-0 flex-1">
-              <p class="truncate text-xs font-bold text-white leading-tight">{{ auth.usuario()?.nombre_completo }}</p>
-              <p class="truncate text-[11px] font-medium text-marca-400">{{ etiquetaRol() }}</p>
+              <p class="truncate text-xs font-bold text-white">{{ auth.usuario()?.nombre_completo }}</p>
+              <p class="truncate text-[11px] font-semibold text-marca-400">{{ etiquetaRol() }}</p>
             </div>
           </div>
-          <div class="mt-2.5 grid grid-cols-2 gap-1.5">
+          <div class="mt-3 grid grid-cols-2 gap-2">
             <a
               routerLink="/mi-cuenta"
               (click)="menuAbierto.set(false)"
-              class="flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+              class="flex items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/70 px-2.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-2xs"
             >
               Mi cuenta
             </a>
             <button
               type="button"
               (click)="auth.cerrarSesion()"
-              class="flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-950/60 hover:border-rose-800/60 transition"
+              class="flex items-center justify-center rounded-xl border border-rose-900/60 bg-rose-950/30 px-2.5 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/60 hover:text-rose-100 transition shadow-2xs"
             >
               Salir
             </button>
@@ -127,14 +128,14 @@ interface OpcionMenu {
 
       <!-- Área Principal con Top Header -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <!-- Barra Superior -->
+        <!-- Barra Superior Limpia y Espaciosa -->
         <header
-          class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 sm:px-6 backdrop-blur-md"
+          class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/90 bg-white/90 px-5 sm:px-8 backdrop-blur-md"
         >
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-4">
             <button
               type="button"
-              class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 lg:hidden"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 lg:hidden transition"
               (click)="alternarMenu()"
               [attr.aria-expanded]="menuAbierto()"
               aria-label="Abrir menú"
@@ -145,29 +146,29 @@ interface OpcionMenu {
             </button>
 
             <div class="hidden sm:block">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Sistema de Control</span>
-              <p class="text-sm font-extrabold text-slate-800 leading-none">DATACONTROL Fritomix</p>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block leading-none">Sistema de Control</span>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5">DATACONTROL <span class="font-normal text-slate-500">· Fritomix</span></p>
             </div>
           </div>
 
-          <div class="flex items-center gap-3">
-            <div class="hidden md:flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-1.5 text-xs font-medium text-slate-600">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <div class="hidden md:flex items-center gap-2 rounded-xl bg-slate-100/80 border border-slate-200/70 px-3.5 py-1.5 text-xs font-semibold text-slate-600">
               <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span>{{ fechaActual | date: 'EEEE, d MMMM yyyy' }}</span>
+              <span class="capitalize">{{ fechaActual | date: 'EEEE, d MMMM yyyy' }}</span>
             </div>
 
-            <div class="flex items-center gap-2">
-              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 border border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <span class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 border border-slate-200/80">
                 {{ etiquetaRol() }}
               </span>
             </div>
           </div>
         </header>
 
-        <!-- Contenedor de Vistas -->
-        <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <!-- Contenedor Principal con Espaciado Generoso -->
+        <main class="min-w-0 flex-1 p-5 sm:p-7 lg:p-9 max-w-7xl w-full mx-auto space-y-6">
           <router-outlet />
         </main>
       </div>
