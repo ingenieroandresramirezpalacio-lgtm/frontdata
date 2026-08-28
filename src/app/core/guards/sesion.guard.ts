@@ -7,9 +7,13 @@ import { AuthService } from '../servicios/auth.service';
 import { NotificacionesService } from '../servicios/notificaciones.service';
 
 /**
- * Deja pasar solo si hay sesion. Si hay token guardado pero todavia no se
- * cargo el usuario (por ejemplo, se recargo la pagina con F5), lo pide a
- * la API antes de decidir.
+ * Deja pasar solo si hay sesion valida.
+ *
+ * Como el token vive en una cookie HttpOnly que el JavaScript no puede
+ * leer, no hay forma de "mirar" si hay sesion sin preguntarle a la API: se
+ * llama a /auth/yo (la cookie viaja sola). Si responde bien, hay sesion; si
+ * da 401, al login. Una vez comprobado en esta carga de la app, no se
+ * vuelve a preguntar.
  */
 export const sesionGuard: CanActivateFn = (_ruta, estado) => {
   const auth = inject(AuthService);
@@ -19,13 +23,11 @@ export const sesionGuard: CanActivateFn = (_ruta, estado) => {
     return true;
   }
 
-  if (!auth.hayToken()) {
-    return router.createUrlTree(['/entrar'], { queryParams: { volverA: estado.url } });
-  }
-
   return auth.recuperarSesion().pipe(
     map(() => true),
-    catchError(() => of(router.createUrlTree(['/entrar']))),
+    catchError(() =>
+      of(router.createUrlTree(['/entrar'], { queryParams: { volverA: estado.url } })),
+    ),
   );
 };
 

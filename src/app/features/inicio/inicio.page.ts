@@ -38,17 +38,22 @@ interface AccesoRapido {
       <!-- Hero de bienvenida industrial -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-8 text-white shadow-lg border border-slate-800">
         <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div>
-            <div class="inline-flex items-center gap-2 rounded-full bg-slate-800/80 px-3 py-1 text-xs font-semibold text-marca-400 border border-slate-700/60 mb-3">
-              <span class="h-1.5 w-1.5 rounded-full bg-marca-400"></span>
-              Panel de Control de Planta
+          <div class="flex items-start gap-4">
+            <div class="hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white p-2 shadow-lg ring-1 ring-white/20">
+              <img src="/logo.png" alt="Pasabocas Frito Mix" class="h-full w-full object-contain" />
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Hola, {{ auth.usuario()?.nombre_completo }}
-            </h1>
-            <p class="mt-1.5 text-sm sm:text-base text-slate-400 max-w-xl">
-              Monitoreo y registro en tiempo real de operaciones de producción, horno y saborizado.
-            </p>
+            <div>
+              <div class="inline-flex items-center gap-2 rounded-full bg-slate-800/80 px-3 py-1 text-xs font-semibold text-marca-400 border border-slate-700/60 mb-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-marca-400"></span>
+                Pasabocas Frito Mix · Control de Planta
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Hola, {{ auth.usuario()?.nombre_completo }}
+              </h1>
+              <p class="mt-1 text-sm sm:text-base text-slate-400 max-w-xl">
+                Monitoreo y registro en tiempo real de operaciones de producción, horno y saborizado.
+              </p>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3 sm:gap-4 shrink-0">

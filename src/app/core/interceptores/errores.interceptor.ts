@@ -22,12 +22,14 @@ export const erroresInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
       const mensaje = extraerMensaje(error);
 
       if (error.status === 401) {
-        // Al abrir la app comprobamos el token contra /auth/yo: si ya no
-        // sirve, no hace falta molestar al usuario con un aviso rojo.
+        // Al abrir la app comprobamos la sesión contra /auth/yo: si la
+        // cookie ya no sirve, no hace falta molestar al usuario con un
+        // aviso rojo. Limpiamos el estado local (la cookie ya está
+        // inválida; no vale la pena pedir el logout).
         if (!peticion.url.endsWith('/auth/yo')) {
           avisos.error(mensaje);
         }
-        auth.cerrarSesion();
+        auth.limpiarLocal();
       } else if (error.status !== 422) {
         // El 422 lo muestra el propio formulario, campo por campo.
         avisos.error(mensaje);

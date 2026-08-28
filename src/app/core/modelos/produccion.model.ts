@@ -30,6 +30,8 @@ export interface Orden {
   cantidad_programada: number;
   unidad_solicitada: UnidadSolicitada;
   cantidad_canastillas_solicitadas: number | null;
+  /** Horas programadas de producción (mínimo 1). Null en órdenes antiguas. */
+  horas_produccion: number | null;
   hora_inicio: string | null;
   hora_fin: string | null;
   supervisor: UsuarioRef;
@@ -48,6 +50,7 @@ export interface OrdenGuardar {
   unidad_solicitada: UnidadSolicitada;
   cantidad_kg: number | null;
   cantidad_canastillas: number | null;
+  horas_produccion: number | null;
 }
 
 export interface Desperdicio {

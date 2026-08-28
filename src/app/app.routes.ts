@@ -35,29 +35,41 @@ export const rutas: Routes = [
       },
 
       // --- Ordenes (Supervisor y Administrador) ---
+      // Órdenes. Ojo con los permisos: GESTIONAR una orden (listar, crear,
+      // editar) es de supervisores y administradores, pero VER el detalle lo
+      // puede hacer cualquiera con sesión: el operario necesita abrir la
+      // orden que le asignaron, sobre todo desde el aviso que le llega.
+      // El backend ya lo permite así; aquí se refleja lo mismo.
       {
         path: 'ordenes',
-        canActivate: [rolGuard(['admin', 'supervisor'])],
         children: [
           {
             path: '',
             title: 'Órdenes - DATACONTROL',
+            canActivate: [rolGuard(['admin', 'supervisor'])],
             loadComponent: () =>
               import('./features/ordenes/ordenes-lista.page').then((m) => m.OrdenesListaPage),
           },
           {
             path: 'nueva',
             title: 'Nueva orden - DATACONTROL',
+            canActivate: [rolGuard(['admin', 'supervisor'])],
+            // Alta guiada por pasos (asistente tipo Duolingo). La edición
+            // sigue usando el formulario clásico (ver ':id/editar').
             loadComponent: () =>
-              import('./features/ordenes/orden-formulario.page').then((m) => m.OrdenFormularioPage),
+              import('./features/ordenes/orden-asistente.page').then((m) => m.OrdenAsistentePage),
           },
           {
             path: ':id/editar',
             title: 'Editar orden - DATACONTROL',
+            canActivate: [rolGuard(['admin', 'supervisor'])],
             loadComponent: () =>
               import('./features/ordenes/orden-formulario.page').then((m) => m.OrdenFormularioPage),
           },
           {
+            // Sin rolGuard: solo exige sesión (la hereda del padre). Los
+            // botones de gestión dentro de la pantalla siguen ocultos para
+            // quien no es dueño de la orden.
             path: ':id',
             title: 'Orden - DATACONTROL',
             loadComponent: () =>
@@ -79,8 +91,10 @@ export const rutas: Routes = [
           {
             path: ':id',
             title: 'Registrar tanda - DATACONTROL',
+            // Registro guiado paso a paso: el horario se toma solo y cada
+            // tanda dura una hora (ver horno-asistente.page.ts).
             loadComponent: () =>
-              import('./features/horno/horno-registro.page').then((m) => m.HornoRegistroPage),
+              import('./features/horno/horno-asistente.page').then((m) => m.HornoAsistentePage),
           },
         ],
       },

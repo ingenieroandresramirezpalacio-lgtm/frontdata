@@ -1,23 +1,17 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
-
-import { AuthService } from '../servicios/auth.service';
 
 /**
- * Agrega el token de sesion a todas las peticiones a nuestra API.
+ * Hace que las peticiones a la API lleven las cookies.
  *
- * Asi ningun servicio tiene que acordarse de poner la cabecera: se pone
- * sola, en un solo lugar.
+ * La sesion vive en una cookie HttpOnly que el JavaScript no puede leer,
+ * asi que aqui no ponemos ningun encabezado con el token: solo marcamos
+ * `withCredentials` para que el navegador incluya la cookie. En producción
+ * (Nginx) y en desarrollo (proxy) el front y la API son el mismo origen,
+ * de modo que la cookie viaja sin problemas de CORS.
  */
 export const authInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
-  const auth = inject(AuthService);
-  const token = auth.token;
-
-  if (!token || !peticion.url.startsWith('/api/')) {
+  if (!peticion.url.startsWith('/api/')) {
     return siguiente(peticion);
   }
-
-  return siguiente(
-    peticion.clone({ setHeaders: { Authorization: `Bearer ${token}` } }),
-  );
+  return siguiente(peticion.clone({ withCredentials: true }));
 };

@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { environment } from '../../../environments/environment';
+import { AlarmaService } from '../../core/servicios/alarma.service';
 import { AuthService } from '../../core/servicios/auth.service';
 import { BotonComponent } from '../../ui/boton.component';
 
@@ -22,13 +23,11 @@ import { BotonComponent } from '../../ui/boton.component';
       <div class="relative z-10 w-full max-w-md">
         <!-- Logo & Header -->
         <div class="mb-8 text-center">
-          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-marca-500 to-marca-600 text-2xl font-black text-white shadow-xl shadow-marca-600/30 ring-1 ring-white/20">
-            <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-            </svg>
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-white p-3 shadow-2xl shadow-marca-600/25 ring-4 ring-white/10">
+            <img src="/logo.png" alt="Pasabocas Frito Mix" class="h-full w-full object-contain" />
           </div>
           <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-white">{{ appNombre }}</h1>
-          <p class="mt-1.5 text-xs font-semibold uppercase tracking-widest text-marca-400/90">{{ empresa }} · Planta</p>
+          <p class="mt-1.5 text-xs font-semibold uppercase tracking-widest text-marca-400/90">Pasabocas Frito Mix · Control de Planta</p>
         </div>
 
         <!-- Form Card -->
@@ -46,7 +45,7 @@ import { BotonComponent } from '../../ui/boton.component';
                   id="usuario"
                   type="text"
                   class="campo !bg-slate-950 !border-slate-700 !text-white placeholder:text-slate-500 focus:!border-marca-500 focus:!ring-marca-500/20"
-                  placeholder="ej. admin, supervisor..."
+                  placeholder="Tu nombre de usuario"
                   formControlName="nombre_usuario"
                   autocomplete="username"
                   autocapitalize="none"
@@ -83,42 +82,6 @@ import { BotonComponent } from '../../ui/boton.component';
               </app-boton>
             </div>
 
-            <!-- Accesos rápidos demo -->
-            <div class="pt-4 border-t border-slate-800">
-              <p class="text-[11px] font-bold text-slate-400 mb-2.5 text-center uppercase tracking-wider">
-                Cuentas Demo para Pruebas
-              </p>
-              <div class="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  (click)="usarDemo('admin')"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-marca-500 hover:bg-slate-800 hover:text-white transition"
-                >
-                  <span>👑</span> Admin
-                </button>
-                <button
-                  type="button"
-                  (click)="usarDemo('supervisor')"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-marca-500 hover:bg-slate-800 hover:text-white transition"
-                >
-                  <span>📋</span> Supervisor
-                </button>
-                <button
-                  type="button"
-                  (click)="usarDemo('horno')"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-marca-500 hover:bg-slate-800 hover:text-white transition"
-                >
-                  <span>♨️</span> Op. Horno
-                </button>
-                <button
-                  type="button"
-                  (click)="usarDemo('saborizado')"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-marca-500 hover:bg-slate-800 hover:text-white transition"
-                >
-                  <span>◍</span> Op. Saborizado
-                </button>
-              </div>
-            </div>
           </form>
         </div>
 
@@ -133,6 +96,7 @@ export class LoginPage {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly alarma = inject(AlarmaService);
 
   protected readonly appNombre = environment.appNombre;
   protected readonly empresa = environment.empresa;
@@ -142,14 +106,6 @@ export class LoginPage {
     nombre_usuario: ['', Validators.required],
     password: ['', Validators.required],
   });
-
-  protected usarDemo(usuario: string): void {
-    this.formulario.setValue({
-      nombre_usuario: usuario,
-      password: `${usuario}123`,
-    });
-    this.entrar();
-  }
 
   protected invalido(campo: string): boolean {
     const control = this.formulario.get(campo);
@@ -161,6 +117,10 @@ export class LoginPage {
       this.formulario.markAllAsTouched();
       return;
     }
+
+    // El navegador solo permite sonido tras una interacción: entrar con
+    // usuario y contraseña es esa interacción, así la alarma podrá sonar.
+    this.alarma.prepararTrasInteraccion();
 
     this.enviando.set(true);
     this.auth.iniciarSesion(this.formulario.getRawValue()).subscribe({

@@ -1,8 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
 import { Orden } from '../../core/modelos/produccion.model';
+import { NotificacionesService } from '../../core/servicios/notificaciones.service';
 import { OrdenesService } from '../../core/servicios/ordenes.service';
 import { BotonComponent } from '../../ui/boton.component';
 import { CargandoComponent } from '../../ui/cargando.component';
@@ -39,6 +41,49 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
           </p>
         </div>
       </header>
+
+      <!-- Órdenes pendientes: el operario las toma y arranca la producción
+           sin tener que esperar a que el supervisor las inicie. -->
+      @if (!cargando() && pendientes().length > 0) {
+        <section class="overflow-hidden rounded-3xl border border-amber-200/80 bg-amber-50/40">
+          <header class="flex items-center gap-2 border-b border-amber-200/60 px-5 py-3.5">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-sm text-white">📥</span>
+            <div>
+              <p class="text-sm font-extrabold text-slate-900">Órdenes por tomar</p>
+              <p class="text-xs font-medium text-slate-500">
+                Toma la orden que vas a trabajar para arrancar la producción.
+              </p>
+            </div>
+          </header>
+
+          <ul class="divide-y divide-amber-200/50">
+            @for (orden of pendientes(); track orden.id) {
+              <li class="flex flex-wrap items-center justify-between gap-3 bg-white/70 px-5 py-4">
+                <div class="min-w-0">
+                  <p class="font-extrabold text-slate-900">
+                    {{ orden.producto.nombre_comercial }}
+                    <span class="ml-1 font-mono text-xs font-bold text-slate-500">#{{ orden.numero_orden }}</span>
+                  </p>
+                  <p class="mt-0.5 text-xs font-medium text-slate-500">
+                    {{ orden.horno.nombre }} · {{ orden.cantidad_programada | number: '1.0-2' }} kg
+                    @if (orden.horas_produccion) {
+                      · {{ orden.horas_produccion }} {{ orden.horas_produccion === 1 ? 'hora' : 'horas' }}
+                    }
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a [routerLink]="['/ordenes', orden.id]" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                    Ver detalle
+                  </a>
+                  <app-boton variante="primario" (click)="tomar(orden)" [cargando]="tomando() === orden.id">
+                    Tomar e iniciar
+                  </app-boton>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
       @if (cargando()) {
         <app-cargando texto="Consultando órdenes en producción…" />
@@ -109,17 +154,46 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
 })
 export class HornoListaPage {
   private readonly servicio = inject(OrdenesService);
+  private readonly avisos = inject(NotificacionesService);
 
   protected readonly cargando = signal(true);
   protected readonly ordenes = signal<Orden[]>([]);
+  /** Órdenes que aún nadie ha arrancado: el operario puede tomarlas. */
+  protected readonly pendientes = signal<Orden[]>([]);
+  /** Id de la orden que se está tomando ahora mismo (para el botón). */
+  protected readonly tomando = signal<number | null>(null);
 
   constructor() {
-    this.servicio.listar({ estado: 'en_produccion', soloPropias: false }).subscribe({
-      next: (ordenes) => {
-        this.ordenes.set(ordenes);
+    this.cargar();
+  }
+
+  private cargar(): void {
+    this.cargando.set(true);
+    forkJoin({
+      enProduccion: this.servicio.listar({ estado: 'en_produccion', soloPropias: false }),
+      pendientes: this.servicio.listar({ estado: 'pendiente', soloPropias: false }),
+    }).subscribe({
+      next: ({ enProduccion, pendientes }) => {
+        this.ordenes.set(enProduccion);
+        this.pendientes.set(pendientes);
         this.cargando.set(false);
       },
       error: () => this.cargando.set(false),
+    });
+  }
+
+  /** Toma la orden y arranca la producción. */
+  protected tomar(orden: Orden): void {
+    this.tomando.set(orden.id);
+    this.servicio.iniciar(orden.id).subscribe({
+      next: () => {
+        this.tomando.set(null);
+        this.avisos.exito(`Orden ${orden.numero_orden} iniciada. Ya puedes registrar tandas.`);
+        this.cargar();
+      },
+      // El mensaje de error (por ejemplo, "ese horno ya tiene una orden en
+      // producción") lo muestra el interceptor.
+      error: () => this.tomando.set(null),
     });
   }
 }

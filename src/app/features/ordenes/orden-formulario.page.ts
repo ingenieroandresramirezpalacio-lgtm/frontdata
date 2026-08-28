@@ -67,6 +67,20 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
               </div>
 
               <div>
+                <label class="etiqueta" for="horas">Horas de Producción</label>
+                <input
+                  id="horas"
+                  type="number"
+                  inputmode="decimal"
+                  step="1"
+                  min="1"
+                  class="campo"
+                  formControlName="horas_produccion"
+                />
+                <p class="ayuda">Solo horas completas. Mínimo 1.</p>
+              </div>
+
+              <div>
                 <label class="etiqueta" for="categoria">Categoría</label>
                 <select id="categoria" class="campo" formControlName="categoria_id">
                   <option [ngValue]="null" disabled>Selecciona una categoría…</option>
@@ -205,6 +219,8 @@ export class OrdenFormularioPage {
     unidad_solicitada: this.fb.nonNullable.control<'kg' | 'canastillas'>('kg'),
     cantidad_kg: this.fb.control<number | null>(null),
     cantidad_canastillas: this.fb.control<number | null>(null),
+    // Horas programadas de producción: mínimo 1 (misma regla que el backend).
+    horas_produccion: this.fb.control<number | null>(1, [Validators.required, Validators.min(1)]),
   });
 
   /** Se recalcula solo cuando cambia la categoria elegida. */
@@ -277,6 +293,9 @@ export class OrdenFormularioPage {
           cantidad_canastillas: orden.cantidad_canastillas_solicitadas
             ? Number(orden.cantidad_canastillas_solicitadas)
             : null,
+          // Las órdenes creadas antes de esta función no tienen el dato:
+          // se propone el mínimo permitido para que se pueda guardar.
+          horas_produccion: orden.horas_produccion ? Number(orden.horas_produccion) : 1,
         });
         this.cargando.set(false);
       },
@@ -302,6 +321,7 @@ export class OrdenFormularioPage {
       cantidad_kg: valores.unidad_solicitada === 'kg' ? Number(valores.cantidad_kg) : null,
       cantidad_canastillas:
         valores.unidad_solicitada === 'canastillas' ? Number(valores.cantidad_canastillas) : null,
+      horas_produccion: Number(valores.horas_produccion),
     };
 
     this.enviando.set(true);

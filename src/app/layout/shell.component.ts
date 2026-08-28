@@ -2,10 +2,13 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { animacionRuta } from '../core/animaciones/ruta.animacion';
 import { environment } from '../../environments/environment';
 import { CodigoRol, ETIQUETAS_ROL } from '../core/modelos/identidad.model';
 import { AuthService } from '../core/servicios/auth.service';
 import { AvisosComponent } from '../ui/avisos.component';
+import { CampanaAvisosComponent } from '../ui/campana-avisos.component';
+import { NotificacionesPlantaService } from '../core/servicios/notificaciones-planta.service';
 
 interface OpcionMenu {
   ruta: string;
@@ -21,7 +24,8 @@ interface OpcionMenu {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AvisosComponent, DatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AvisosComponent, CampanaAvisosComponent, DatePipe],
+  animations: [animacionRuta],
   template: `
     <div class="min-h-screen bg-slate-100/70 flex flex-col lg:flex-row font-sans">
       <!-- Mobile Backdrop Overlay -->
@@ -39,19 +43,17 @@ interface OpcionMenu {
         [class.translate-x-0]="menuAbierto()"
       >
         <!-- Logo & Marca -->
-        <div class="flex items-center justify-between border-b border-slate-800/80 px-6 py-5 bg-slate-950/40">
-          <div class="flex items-center gap-3.5">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-marca-500 to-marca-600 font-extrabold text-white shadow-md shadow-marca-500/20">
-              <svg class="h-5.5 w-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-              </svg>
+        <div class="flex items-center justify-between border-b border-slate-800/80 px-5 py-4 bg-slate-950/40">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-md shadow-marca-500/20 ring-1 ring-white/10">
+              <img src="/logo.png" alt="Pasabocas Frito Mix" class="h-full w-full object-contain" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <p class="text-sm font-black tracking-wider text-white uppercase">{{ appNombre }}</p>
                 <span class="rounded-md bg-marca-500/15 px-1.5 py-0.5 text-[9px] font-bold text-marca-400 border border-marca-500/30">PROD</span>
               </div>
-              <p class="text-xs font-medium text-slate-400">Fritomix SAS · Planta</p>
+              <p class="text-xs font-medium text-slate-400">Pasabocas Frito Mix</p>
             </div>
           </div>
           <!-- Close button on mobile -->
@@ -145,9 +147,14 @@ interface OpcionMenu {
               </svg>
             </button>
 
-            <div class="hidden sm:block">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block leading-none">Sistema de Control</span>
-              <p class="text-sm font-extrabold text-slate-900 mt-0.5">DATACONTROL <span class="font-normal text-slate-500">· Fritomix</span></p>
+            <div class="hidden sm:flex items-center gap-3">
+              <div class="h-9 w-9 rounded-xl bg-white p-0.5 border border-slate-200 shadow-2xs flex items-center justify-center">
+                <img src="/logo.png" alt="Pasabocas Frito Mix" class="h-full w-full object-contain" />
+              </div>
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block leading-none">Sistema de Control</span>
+                <p class="text-sm font-extrabold text-slate-900 mt-0.5">DATACONTROL <span class="font-normal text-slate-500">· Pasabocas Frito Mix</span></p>
+              </div>
             </div>
           </div>
 
@@ -160,7 +167,9 @@ interface OpcionMenu {
             </div>
 
             <div class="flex items-center gap-2.5">
-              <span class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 border border-slate-200/80">
+              <!-- Avisos de planta: badge + panel; la alarma la dispara el servicio -->
+              <app-campana-avisos />
+              <span class="hidden rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 border border-slate-200/80 sm:inline-block">
                 {{ etiquetaRol() }}
               </span>
             </div>
@@ -168,8 +177,10 @@ interface OpcionMenu {
         </header>
 
         <!-- Contenedor Principal con Espaciado Generoso -->
-        <main class="min-w-0 flex-1 p-5 sm:p-7 lg:p-9 max-w-7xl w-full mx-auto space-y-6">
-          <router-outlet />
+        <main class="min-w-0 flex-1 p-5 sm:p-7 lg:p-9 max-w-7xl w-full mx-auto">
+          <div [@animacionRuta]="prepararRuta(salida)">
+            <router-outlet #salida="outlet" />
+          </div>
         </main>
       </div>
     </div>
@@ -179,9 +190,16 @@ interface OpcionMenu {
 })
 export class ShellComponent {
   protected readonly auth = inject(AuthService);
+  private readonly avisosPlanta = inject(NotificacionesPlantaService);
   protected readonly appNombre = environment.appNombre;
   protected readonly menuAbierto = signal(false);
   protected readonly fechaActual = new Date();
+
+  constructor() {
+    // El marco solo existe cuando hay sesión: aquí se empieza a vigilar si
+    // llegan avisos de planta (y con ellos, la alarma sonora).
+    this.avisosPlanta.iniciar();
+  }
 
   private readonly menu: OpcionMenu[] = [
     { ruta: '/inicio', texto: 'Inicio', icono: 'inicio', roles: ['admin', 'supervisor', 'operario_horno', 'operario_saborizado'] },
@@ -214,6 +232,16 @@ export class ShellComponent {
 
   protected alternarMenu(): void {
     this.menuAbierto.update((abierto) => !abierto);
+  }
+
+  /**
+   * Devuelve un identificador de la ruta activa para que la animación se
+   * dispare al cambiar de pantalla (cada ruta produce un valor distinto).
+   */
+  protected prepararRuta(salida: RouterOutlet): string {
+    return salida?.isActivated
+      ? salida.activatedRoute.snapshot.url.map((s) => s.path).join('/')
+      : '';
   }
 
   protected obtenerSvgIcono(tipo: string): string {

@@ -91,6 +91,119 @@
   .tabla tbody tr:hover {
     @apply bg-slate-50/70;
   }
+
+  /* Tarjeta que reacciona al pasar el mouse: sube un poco y gana sombra. */
+  .tarjeta-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-200/60 hover:border-slate-300/80;
+  }
+
+  /* Panel de formulario que se queda fijo mientras se hace scroll de la
+     tabla que tiene al lado (layouts de dos columnas). */
+  .panel-sticky {
+    @apply lg:sticky lg:top-20;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Sistema de animaciones
+   Movimiento sobrio y rápido (nunca lento ni recargado): entradas suaves al
+   cargar cada pantalla y aparición escalonada de listas y tarjetas.
+--------------------------------------------------------------------------- */
+@layer utilities {
+  @keyframes dc-subir {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes dc-aparecer {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dc-escala {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes dc-bajar {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes dc-brillo {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Entrada de una pantalla completa. */
+  .anim-pagina {
+    animation: dc-subir 0.5s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+  }
+
+  /* Entrada de un elemento suelto. */
+  .anim-entrada {
+    animation: dc-subir 0.42s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+  }
+
+  .anim-escala {
+    animation: dc-escala 0.28s ease-out both;
+  }
+
+  .anim-bajar {
+    animation: dc-bajar 0.25s ease-out both;
+  }
+
+  /* Aparición escalonada: cada hijo entra un instante después del anterior.
+     Se aplica al contenedor (grid, lista o tbody). */
+  .escalona > * {
+    animation: dc-subir 0.5s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+  }
+  .escalona > *:nth-child(1) { animation-delay: 0.02s; }
+  .escalona > *:nth-child(2) { animation-delay: 0.06s; }
+  .escalona > *:nth-child(3) { animation-delay: 0.1s; }
+  .escalona > *:nth-child(4) { animation-delay: 0.14s; }
+  .escalona > *:nth-child(5) { animation-delay: 0.18s; }
+  .escalona > *:nth-child(6) { animation-delay: 0.22s; }
+  .escalona > *:nth-child(7) { animation-delay: 0.26s; }
+  .escalona > *:nth-child(8) { animation-delay: 0.3s; }
+  .escalona > *:nth-child(9) { animation-delay: 0.34s; }
+  .escalona > *:nth-child(10) { animation-delay: 0.38s; }
+  .escalona > *:nth-child(n + 11) { animation-delay: 0.42s; }
+}
+
+/* Respeto total a quien pide menos movimiento (accesibilidad del sistema). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 
