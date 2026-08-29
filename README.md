@@ -57,3 +57,36 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Despliegue en Vercel
+
+El frontend se publica en Vercel como sitio estático. Toda la configuración
+está en `vercel.json`, que resuelve dos cosas:
+
+**1. Las llamadas a la API.** La aplicación pide `/api/v1/...` en ruta
+relativa, a propósito: así el navegador habla siempre con un solo origen. En
+Vercel no hay backend, y un servidor de archivos estáticos solo acepta GET,
+por lo que el `POST` del login respondía **405 Method Not Allowed**. El
+`rewrite` reenvía `/api/*` al backend de Render sin que el navegador se entere:
+para él sigue siendo el mismo dominio.
+
+Esto no es un detalle de comodidad. La sesión viaja en una cookie
+`HttpOnly` + `SameSite=Strict`, y con ese modo el navegador **no la envía entre
+dominios distintos**. Si el frontend llamara al backend por su URL directa
+(`https://...onrender.com`), el login devolvería 200 pero la sesión no se
+mantendría. El proxy mantiene todo en el mismo origen y la cookie funciona.
+
+**2. Las rutas internas.** Angular maneja la navegación en el navegador, así
+que direcciones como `/ordenes` o `/horno/10` no existen como archivos. Sin la
+segunda regla, recargar la página en cualquiera de ellas daría 404.
+
+> **Al cambiar de backend**, hay que actualizar la URL de `destination` en
+> `vercel.json`. Si se recrea el servicio en Render, el dominio cambia.
+
+Configuración del proyecto en Vercel:
+
+| Ajuste | Valor |
+| --- | --- |
+| Framework Preset | Angular |
+| Build Command | `npm run build` |
+| Output Directory | `dist/frontend/browser` |
