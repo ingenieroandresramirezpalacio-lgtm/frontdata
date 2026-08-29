@@ -5,6 +5,13 @@
 
 @import 'tailwindcss';
 
+/* Tipografias empaquetadas con la app (no se piden a Google): la planta debe
+   verse igual con o sin internet, y asi la politica de seguridad (CSP) puede
+   seguir prohibiendo cualquier origen externo. Son fuentes VARIABLES: un solo
+   archivo por familia cubre todos los grosores que usa el diseño. */
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
 @theme {
   /* Marca: Naranja tostado artesanal de papa frita de alta calidad */
   --color-marca-50: #fff9f0;
@@ -19,8 +26,10 @@
   --color-marca-900: #712510;
   --color-marca-950: #3f0f04;
 
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  /* El sufijo "Variable" es el nombre con que las registra @fontsource-variable.
+     Detras van los respaldos del sistema por si la fuente no cargara. */
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {

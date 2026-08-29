@@ -16,7 +16,8 @@ type PasoTanda =
   | 'horario'
   | 'bultos'
   | 'temperatura'
-  | 'personal'
+  | 'personal_zona_humeda'
+  | 'personal_seleccion'
   | 'aceite_inicial'
   | 'aceite_final'
   | 'desperdicio'
@@ -141,9 +142,41 @@ type PasoTanda =
                 <!-- 2. Bultos -->
                 @case ('bultos') {
                   <div class="anim-entrada">
-                    <app-teclado-numerico [(valor)]="bultos" unidad="bultos de papa cruda" />
+                    @if (tecladoBultosAbierto()) {
+                      <app-teclado-numerico [(valor)]="bultos" unidad="bultos de papa cruda" />
+                    } @else {
+                      <!-- Visor: el mismo lenguaje visual del teclado numérico -->
+                      <div
+                        class="mx-auto max-w-md rounded-3xl border border-slate-200 bg-slate-50/70 px-5 py-6 text-center"
+                      >
+                        <p class="text-6xl font-extrabold text-slate-900 tabular-nums">{{ bultos() || '0' }}</p>
+                        <span class="mt-1 block text-xs font-extrabold uppercase tracking-widest text-slate-400">
+                          bultos de papa cruda
+                        </span>
+                      </div>
+
+                      <!-- Un toque y listo: la tanda siempre va entre 30 y 55 bultos -->
+                      <div class="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-2.5">
+                        @for (b of bultosComunes; track b) {
+                          <button type="button" (click)="bultos.set(b)" [class]="claseValor(bultos() === b, 'text-2xl')">
+                            {{ b }}
+                          </button>
+                        }
+                      </div>
+                    }
+
+                    <div class="mt-4 flex justify-center">
+                      <button
+                        type="button"
+                        (click)="alternarTecladoBultos()"
+                        class="rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 transition hover:bg-slate-100 hover:text-marca-700"
+                      >
+                        {{ tecladoBultosAbierto() ? 'Ver cantidades habituales' : 'Otra cantidad' }}
+                      </button>
+                    </div>
+
                     @if (pesoBulto() > 0 && numero(bultos()) > 0) {
-                      <p class="mt-4 text-center text-xs font-semibold text-slate-500">
+                      <p class="mt-2 text-center text-xs font-semibold text-slate-500">
                         Equivale a {{ numero(bultos()) * pesoBulto() | number: '1.0-2' }} kg de papa cruda
                       </p>
                     }
@@ -153,41 +186,87 @@ type PasoTanda =
                 <!-- 3. Temperatura -->
                 @case ('temperatura') {
                   <div class="anim-entrada">
-                    <app-teclado-numerico [(valor)]="temperatura" unidad="grados centígrados" />
-                    <div class="mt-4 flex flex-wrap justify-center gap-2">
-                      @for (t of temperaturasComunes; track t) {
-                        <button type="button" (click)="temperatura.set(t)" [class]="claseAtajo(temperatura() === t)">
-                          {{ t }} °C
-                        </button>
-                      }
+                    @if (tecladoTemperaturaAbierto()) {
+                      <app-teclado-numerico [(valor)]="temperatura" unidad="grados centígrados" />
+                    } @else {
+                      <div
+                        class="mx-auto max-w-md rounded-3xl border border-slate-200 bg-slate-50/70 px-5 py-6 text-center"
+                      >
+                        <p class="text-6xl font-extrabold text-slate-900 tabular-nums">{{ temperatura() || '0' }}</p>
+                        <span class="mt-1 block text-xs font-extrabold uppercase tracking-widest text-slate-400">
+                          grados centígrados
+                        </span>
+                      </div>
+
+                      <!-- El aceite de freído trabaja entre 165 y 190 °C -->
+                      <div class="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-2.5">
+                        @for (t of temperaturasComunes; track t) {
+                          <button
+                            type="button"
+                            (click)="temperatura.set(t)"
+                            [class]="claseValor(temperatura() === t, 'text-xl')"
+                          >
+                            {{ t }}
+                          </button>
+                        }
+                      </div>
+                    }
+
+                    <div class="mt-4 flex justify-center">
+                      <button
+                        type="button"
+                        (click)="alternarTecladoTemperatura()"
+                        class="rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 transition hover:bg-slate-100 hover:text-marca-700"
+                      >
+                        {{ tecladoTemperaturaAbierto() ? 'Ver temperaturas habituales' : 'Otra temperatura' }}
+                      </button>
                     </div>
                   </div>
                 }
 
-                <!-- 4. Personal -->
-                @case ('personal') {
-                  <div class="anim-entrada mx-auto max-w-sm space-y-4">
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4">
-                      <p class="text-center text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
-                        En selección
-                      </p>
-                      <div class="mt-2 flex items-center justify-center gap-5">
-                        <button type="button" (click)="sumarPersonal('seleccion', -1)" [disabled]="operariosSeleccion() <= 0" [class]="claseStepper()">−</button>
-                        <span class="min-w-14 text-center text-4xl font-extrabold text-slate-900 tabular-nums">{{ operariosSeleccion() }}</span>
-                        <button type="button" (click)="sumarPersonal('seleccion', 1)" [class]="claseStepper()">+</button>
-                      </div>
+                <!-- 4. Personal de zona húmeda -->
+                @case ('personal_zona_humeda') {
+                  <div class="anim-entrada">
+                    <div class="flex flex-wrap justify-center gap-3">
+                      @for (n of personalZonaHumeda; track n) {
+                        <button
+                          type="button"
+                          (click)="operariosZonaHumeda.set(n)"
+                          [class]="claseValorGrande(operariosZonaHumeda() === n)"
+                        >
+                          {{ n }}
+                        </button>
+                      }
                     </div>
+                    @if (operariosZonaHumeda() > 0) {
+                      <p class="mt-5 text-center text-xs font-semibold text-slate-500">
+                        {{ operariosZonaHumeda() }} {{ operariosZonaHumeda() === 1 ? 'persona' : 'personas' }} en zona
+                        húmeda
+                      </p>
+                    }
+                  </div>
+                }
 
-                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4">
-                      <p class="text-center text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
-                        En el horno
-                      </p>
-                      <div class="mt-2 flex items-center justify-center gap-5">
-                        <button type="button" (click)="sumarPersonal('horno', -1)" [disabled]="operariosHorno() <= 0" [class]="claseStepper()">−</button>
-                        <span class="min-w-14 text-center text-4xl font-extrabold text-slate-900 tabular-nums">{{ operariosHorno() }}</span>
-                        <button type="button" (click)="sumarPersonal('horno', 1)" [class]="claseStepper()">+</button>
-                      </div>
+                <!-- 5. Personal de selección de papa freída -->
+                @case ('personal_seleccion') {
+                  <div class="anim-entrada">
+                    <div class="flex flex-wrap justify-center gap-3">
+                      @for (n of personalSeleccion; track n) {
+                        <button
+                          type="button"
+                          (click)="operariosSeleccion.set(n)"
+                          [class]="claseValorGrande(operariosSeleccion() === n)"
+                        >
+                          {{ n }}
+                        </button>
+                      }
                     </div>
+                    @if (operariosSeleccion() > 0) {
+                      <p class="mt-5 text-center text-xs font-semibold text-slate-500">
+                        {{ operariosSeleccion() }} {{ operariosSeleccion() === 1 ? 'persona' : 'personas' }} en
+                        selección
+                      </p>
+                    }
                   </div>
                 }
 
@@ -292,9 +371,15 @@ type PasoTanda =
                         <dd class="text-sm font-extrabold text-slate-900">{{ numero(temperatura()) }} °C</dd>
                       </div>
                       <div class="flex items-center justify-between gap-4 px-5 py-3">
-                        <dt class="text-sm font-semibold text-slate-500">Personal</dt>
+                        <dt class="text-sm font-semibold text-slate-500">Zona húmeda</dt>
                         <dd class="text-sm font-extrabold text-slate-900">
-                          {{ operariosSeleccion() }} selección · {{ operariosHorno() }} horno
+                          {{ operariosZonaHumeda() }} {{ operariosZonaHumeda() === 1 ? 'persona' : 'personas' }}
+                        </dd>
+                      </div>
+                      <div class="flex items-center justify-between gap-4 px-5 py-3">
+                        <dt class="text-sm font-semibold text-slate-500">Selección de papa freída</dt>
+                        <dd class="text-sm font-extrabold text-slate-900">
+                          {{ operariosSeleccion() }} {{ operariosSeleccion() === 1 ? 'persona' : 'personas' }}
                         </dd>
                       </div>
                       <div class="flex items-center justify-between gap-4 px-5 py-3">
@@ -384,9 +469,18 @@ export class HornoAsistentePage {
   private readonly inicio = signal<Date>(new Date());
 
   protected readonly bultos = signal('0');
+  /**
+   * Una tanda de horno se carga con 30 a 55 bultos de papa cruda. Se ofrecen
+   * todos los valores del rango para que el operario toque uno y siga: es la
+   * cantidad que registra siempre. Para algo fuera de ese rango (una tanda
+   * corta, una prueba) queda el teclado numérico a un toque.
+   */
+  protected readonly tecladoBultosAbierto = signal(false);
   protected readonly temperatura = signal('0');
+  /** Igual que los bultos: el rango habitual de un toque, el teclado al lado. */
+  protected readonly tecladoTemperaturaAbierto = signal(false);
   protected readonly operariosSeleccion = signal(0);
-  protected readonly operariosHorno = signal(0);
+  protected readonly operariosZonaHumeda = signal(0);
   protected readonly aceiteInicial = signal('0');
   protected readonly aceiteFinal = signal('0');
   protected readonly hayDesperdicio = signal(false);
@@ -397,13 +491,21 @@ export class HornoAsistentePage {
 
   /** Minutos que se puede atrasar el inicio si la tanda empezó antes. */
   protected readonly ajustes = [15, 30, 60];
-  protected readonly temperaturasComunes = ['170', '175', '180'];
+  /** La zona húmeda se opera entre 3 y 5 personas. */
+  protected readonly personalZonaHumeda = [3, 4, 5];
+  /** La selección de papa freída, entre 4 y 8. */
+  protected readonly personalSeleccion = [4, 5, 6, 7, 8];
+  /** 165, 166... 190 °C: el rango de trabajo del aceite de freído. */
+  protected readonly temperaturasComunes = Array.from({ length: 26 }, (_, i) => String(165 + i));
+  /** 30, 31, 32... 55: el rango completo de bultos de una tanda. */
+  protected readonly bultosComunes = Array.from({ length: 26 }, (_, i) => String(30 + i));
 
   private readonly pasos: PasoTanda[] = [
     'horario',
     'bultos',
     'temperatura',
-    'personal',
+    'personal_zona_humeda',
+    'personal_seleccion',
     'aceite_inicial',
     'aceite_final',
     'desperdicio',
@@ -422,7 +524,16 @@ export class HornoAsistentePage {
     },
     bultos: { etiqueta: 'Materia prima', titulo: '¿Cuántos bultos entraron?', sub: 'Papa cruda que alimentó el horno.' },
     temperatura: { etiqueta: 'Proceso', titulo: '¿A qué temperatura está el aceite?', sub: '' },
-    personal: { etiqueta: 'Personal', titulo: '¿Cuántas personas trabajaron?', sub: 'En selección y en el horno.' },
+    personal_zona_humeda: {
+      etiqueta: 'Personal',
+      titulo: '¿Cuántos operarios en zona húmeda?',
+      sub: 'Toca el número de personas que trabajaron en el área.',
+    },
+    personal_seleccion: {
+      etiqueta: 'Personal',
+      titulo: '¿Cuántos operarios en selección?',
+      sub: 'Personas seleccionando la papa ya freída.',
+    },
     aceite_inicial: { etiqueta: 'Aceite', titulo: '¿Nivel inicial del aceite?', sub: 'Medida en centímetros antes de la tanda.' },
     aceite_final: { etiqueta: 'Aceite', titulo: '¿Nivel final del aceite?', sub: 'Medida en centímetros al terminar.' },
     desperdicio: { etiqueta: 'Desperdicio', titulo: '¿Hubo desperdicio?', sub: '' },
@@ -461,8 +572,11 @@ export class HornoAsistentePage {
         return this.numero(this.bultos()) > 0;
       case 'temperatura':
         return this.numero(this.temperatura()) > 0;
-      case 'personal':
-        return true; // puede ser cero: no siempre hay gente en selección
+      // Se elige entre botones: hay que tocar una opción para seguir.
+      case 'personal_zona_humeda':
+        return this.operariosZonaHumeda() > 0;
+      case 'personal_seleccion':
+        return this.operariosSeleccion() > 0;
       case 'aceite_inicial':
         return this.numero(this.aceiteInicial()) > 0;
       case 'aceite_final':
@@ -508,6 +622,16 @@ export class HornoAsistentePage {
     return Number.isFinite(n) ? n : 0;
   }
 
+  /** Cambia entre las cantidades habituales (30-55) y el teclado numérico. */
+  protected alternarTecladoBultos(): void {
+    this.tecladoBultosAbierto.update((abierto) => !abierto);
+  }
+
+  /** Cambia entre las temperaturas habituales (165-190 °C) y el teclado. */
+  protected alternarTecladoTemperatura(): void {
+    this.tecladoTemperaturaAbierto.update((abierto) => !abierto);
+  }
+
   private aHHMM(fecha: Date): string {
     return `${String(fecha.getHours()).padStart(2, '0')}:${String(fecha.getMinutes()).padStart(2, '0')}`;
   }
@@ -519,11 +643,6 @@ export class HornoAsistentePage {
 
   protected reiniciarHora(): void {
     this.inicio.set(new Date());
-  }
-
-  protected sumarPersonal(cual: 'seleccion' | 'horno', delta: number): void {
-    const signal = cual === 'seleccion' ? this.operariosSeleccion : this.operariosHorno;
-    signal.update((v) => Math.max(0, v + delta));
   }
 
   protected quitarDesperdicio(): void {
@@ -542,13 +661,39 @@ export class HornoAsistentePage {
       : `${base} border-slate-200 bg-white text-slate-700 hover:border-marca-400 hover:bg-marca-50`;
   }
 
-  protected claseStepper(): string {
-    return (
-      'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-200 bg-white ' +
-      'text-2xl font-extrabold text-slate-600 shadow-2xs transition hover:border-marca-400 hover:bg-marca-50 ' +
-      'hover:text-marca-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40'
-    );
+  /**
+   * Tecla de valor predefinido (bultos, temperatura). Mismo tamaño y forma
+   * que las del teclado numérico (h-14, esquinas redondeadas) para que se
+   * lean como un solo teclado, con ancho fijo para que las filas queden
+   * parejas. El tamaño del texto se pasa aparte porque "45" y "165" no piden
+   * el mismo cuerpo de letra.
+   */
+  protected claseValor(activo: boolean, tamano: string): string {
+    const base =
+      `flex h-14 w-16 shrink-0 items-center justify-center rounded-2xl border ${tamano} font-extrabold ` +
+      'tabular-nums shadow-2xs transition active:scale-95';
+    return `${base} ${this.colorTecla(activo)}`;
   }
+
+  /**
+   * Tecla grande, para los pasos con pocas opciones (el personal de cada
+   * área). Al haber solo tres o cinco números, la pantalla los puede mostrar
+   * más grandes: se tocan mejor con guantes y llenan el espacio.
+   */
+  protected claseValorGrande(activo: boolean): string {
+    const base =
+      'flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border-2 text-4xl font-extrabold ' +
+      'tabular-nums shadow-2xs transition active:scale-95';
+    return `${base} ${this.colorTecla(activo)}`;
+  }
+
+  /** Colores de una tecla de valor, según esté elegida o no. */
+  private colorTecla(activo: boolean): string {
+    return activo
+      ? 'border-marca-500 bg-marca-600 text-white'
+      : 'border-slate-200 bg-white text-slate-700 hover:border-marca-400 hover:bg-marca-50 hover:text-marca-800';
+  }
+
 
   protected claseTarjetaGrande(seleccionada: boolean): string {
     const base =
@@ -595,7 +740,7 @@ export class HornoAsistentePage {
       hora_fin: this.horaFin(),
       cantidad_bultos: this.numero(this.bultos()),
       operarios_seleccion: this.operariosSeleccion(),
-      operarios_horno: this.operariosHorno(),
+      operarios_horno: this.operariosZonaHumeda(),
       nivel_aceite_inicial_cm: this.numero(this.aceiteInicial()),
       nivel_aceite_final_cm: this.numero(this.aceiteFinal()),
       temperatura_aceite_c: this.numero(this.temperatura()),

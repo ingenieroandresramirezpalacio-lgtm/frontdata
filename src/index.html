@@ -11,12 +11,11 @@
     />
     <meta name="theme-color" content="#ea580c" />
     <link rel="icon" type="image/png" href="logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <!--
+      Las tipografias NO se piden a Google: viajan dentro de la aplicacion
+      (ver styles.css). En la planta la conexion puede fallar y la pantalla
+      tiene que verse igual de bien sin internet.
+    -->
   </head>
   <body class="bg-slate-950 font-sans text-slate-800 antialiased selection:bg-orange-500 selection:text-white">
     <app-root></app-root>
