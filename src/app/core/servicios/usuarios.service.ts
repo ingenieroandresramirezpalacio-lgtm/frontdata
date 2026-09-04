@@ -1,9 +1,10 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Rol, Usuario, UsuarioGuardar } from '../modelos/identidad.model';
+import type { Rol, Usuario, UsuarioGuardar } from '../modelos/identidad.model';
+import { CACHE } from '../interceptores/cache.interceptor';
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
@@ -11,11 +12,15 @@ export class UsuariosService {
   private readonly base = `${environment.apiUrl}/usuarios`;
 
   listar(): Observable<Usuario[]> {
-    return this.http.get<Usuario[]>(this.base);
+    return this.http.get<Usuario[]>(this.base, {
+      context: new HttpContext().set(CACHE, true),
+    });
   }
 
   roles(): Observable<Rol[]> {
-    return this.http.get<Rol[]>(`${this.base}/roles`);
+    return this.http.get<Rol[]>(`${this.base}/roles`, {
+      context: new HttpContext().set(CACHE, 60_000), // 1 min: los roles no cambian
+    });
   }
 
   detalle(id: number): Observable<Usuario> {

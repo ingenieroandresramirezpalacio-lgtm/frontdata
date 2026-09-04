@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import type { Observable} from 'rxjs';
+import { tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { CodigoRol, Credenciales, RespuestaLogin, Usuario } from '../modelos/identidad.model';
+import { limpiarCache } from '../interceptores/cache.interceptor';
+import type { CodigoRol, Credenciales, RespuestaLogin, Usuario } from '../modelos/identidad.model';
 
 /**
  * Sesion del usuario: quien esta conectado y que puede hacer.
@@ -97,6 +99,7 @@ export class AuthService {
   limpiarLocal(irALogin = true): void {
     this._usuario.set(null);
     this._sesionVerificada.set(true);
+    limpiarCache();
     if (irALogin) {
       void this.router.navigate(['/entrar']);
     }

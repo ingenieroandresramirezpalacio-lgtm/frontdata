@@ -3,9 +3,9 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { Horno, ItemCatalogo, Producto, Turno } from '../../core/modelos/catalogos.model';
-import { Usuario } from '../../core/modelos/identidad.model';
-import {
+import type { Horno, ItemCatalogo, Producto, Turno } from '../../core/modelos/catalogos.model';
+import type { Usuario } from '../../core/modelos/identidad.model';
+import type {
   FilaBache,
   FiltrosAnalisis,
   Indicadores,

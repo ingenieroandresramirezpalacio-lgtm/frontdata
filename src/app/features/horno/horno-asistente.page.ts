@@ -3,8 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
-import { ItemCatalogo } from '../../core/modelos/catalogos.model';
-import { DetalleOrden, RegistroHornoGuardar } from '../../core/modelos/produccion.model';
+import type { ItemCatalogo } from '../../core/modelos/catalogos.model';
+import type { DetalleOrden, RegistroHornoGuardar } from '../../core/modelos/produccion.model';
 import { CatalogosService } from '../../core/servicios/catalogos.service';
 import { NotificacionesService } from '../../core/servicios/notificaciones.service';
 import { OrdenesService } from '../../core/servicios/ordenes.service';

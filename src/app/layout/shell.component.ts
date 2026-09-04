@@ -4,7 +4,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { animacionRuta } from '../core/animaciones/ruta.animacion';
 import { environment } from '../../environments/environment';
-import { CodigoRol, ETIQUETAS_ROL } from '../core/modelos/identidad.model';
+import type { CodigoRol } from '../core/modelos/identidad.model';
+import { ETIQUETAS_ROL } from '../core/modelos/identidad.model';
 import { AuthService } from '../core/servicios/auth.service';
 import { AvisosComponent } from '../ui/avisos.component';
 import { CampanaAvisosComponent } from '../ui/campana-avisos.component';
@@ -18,8 +19,8 @@ interface OpcionMenu {
 }
 
 /**
- * Marco de la aplicación: Barra lateral refinada, cabecera nítida
- * y contenedor espacioso con diseño ergonómico de alta legibilidad.
+ * Marco de la aplicación: Barra lateral en Azul Cálido Zafiro con glassmorphism,
+ * cabecera clara y luminosa con acentos azul turquesa.
  */
 @Component({
   selector: 'app-shell',
@@ -27,39 +28,41 @@ interface OpcionMenu {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, AvisosComponent, CampanaAvisosComponent, DatePipe],
   animations: [animacionRuta],
   template: `
-    <div class="min-h-screen bg-slate-100/70 flex flex-col lg:flex-row font-sans">
+    <div class="min-h-screen bg-gradient-to-br from-calido-50 via-sky-50/40 to-blue-50/30 flex flex-col lg:flex-row font-sans text-slate-800">
       <!-- Mobile Backdrop Overlay -->
       @if (menuAbierto()) {
         <div
-          class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs lg:hidden transition-opacity"
+          class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity duration-300"
           (click)="menuAbierto.set(false)"
-        ></div>
+        >
+        </div>
       }
 
-      <!-- Menú lateral Sofisticado -->
+      <!-- Menú lateral Azul Cálido Zafiro -->
       <aside
-        class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-900 text-slate-300 transition-transform duration-200 ease-in-out lg:static lg:w-68 lg:shrink-0 lg:translate-x-0 border-r border-slate-800/80 shadow-2xl lg:shadow-none"
+        class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col transition-transform duration-300 ease-in-out lg:static lg:w-68 lg:shrink-0 lg:translate-x-0 shadow-2xl lg:shadow-xl"
+        style="background: linear-gradient(180deg, #0c4a6e 0%, #075985 40%, #0369a1 80%, #0284c7 100%); border-right: 1px solid rgba(255,255,255,0.15);"
         [class.-translate-x-full]="!menuAbierto()"
         [class.translate-x-0]="menuAbierto()"
       >
         <!-- Logo & Marca -->
-        <div class="flex items-center justify-between border-b border-slate-800/80 px-5 py-4 bg-slate-950/40">
+        <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.12);">
           <div class="flex items-center gap-3">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-md shadow-marca-500/20 ring-1 ring-white/10">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-lg ring-2 ring-sky-300/30">
               <img src="/logo.png" alt="Pasabocas Frito Mix" class="h-full w-full object-contain" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <p class="text-sm font-black tracking-wider text-white uppercase">{{ appNombre }}</p>
-                <span class="rounded-md bg-marca-500/15 px-1.5 py-0.5 text-[9px] font-bold text-marca-400 border border-marca-500/30">PROD</span>
+                <span class="rounded-lg px-1.5 py-0.5 text-[9px] font-bold text-sky-200 border border-sky-300/30" style="background: rgba(255,255,255,0.15);">PROD</span>
               </div>
-              <p class="text-xs font-medium text-slate-400">Pasabocas Frito Mix</p>
+              <p class="text-xs font-medium text-sky-200/80">Pasabocas Frito Mix</p>
             </div>
           </div>
           <!-- Close button on mobile -->
           <button
             type="button"
-            class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            class="rounded-lg p-1.5 text-sky-200/70 hover:bg-white/10 hover:text-white lg:hidden transition-all duration-200"
             (click)="menuAbierto.set(false)"
             aria-label="Cerrar menú"
           >
@@ -70,57 +73,64 @@ interface OpcionMenu {
         </div>
 
         <!-- Indicador de estado de planta -->
-        <div class="mx-4 mt-4 mb-2 flex items-center justify-between rounded-xl bg-slate-800/50 px-3.5 py-2.5 border border-slate-700/50">
+        <div class="mx-4 mt-4 mb-2 flex items-center justify-between rounded-2xl px-3.5 py-2.5" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);">
           <div class="flex items-center gap-2.5">
             <span class="relative flex h-2.5 w-2.5">
-              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75"></span>
+              <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" style="box-shadow: 0 0 8px rgba(52,211,153,0.7);"></span>
             </span>
-            <span class="text-xs font-bold text-slate-200">Planta Operativa</span>
+            <span class="text-xs font-bold text-white">Planta Operativa</span>
           </div>
-          <span class="text-[11px] font-mono font-semibold text-slate-400">{{ fechaActual | date: 'HH:mm' }}</span>
+          <span class="text-[11px] font-mono font-semibold text-sky-100/90">{{ fechaActual | date: 'HH:mm' }}</span>
         </div>
 
-        <!-- Navegación con espaciado amplio -->
+        <!-- Navegación -->
         <nav class="flex-1 space-y-1 px-3.5 py-3 overflow-y-auto">
-          <p class="px-3 pt-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Módulos</p>
+          <p class="px-3 pt-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-sky-200/60">Módulos</p>
           @for (opcion of menuVisible(); track opcion.ruta) {
             <a
               [routerLink]="opcion.ruta"
-              routerLinkActive="bg-marca-500 text-white font-bold shadow-md shadow-marca-500/25 !text-white active-link"
+              routerLinkActive="active-link"
               [routerLinkActiveOptions]="{ exact: opcion.ruta === '/inicio' }"
               (click)="menuAbierto.set(false)"
-              class="group flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 transition-all duration-150 hover:bg-slate-800/80 hover:text-white"
+              class="group flex items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-sky-100/90 transition-all duration-200 hover:text-white"
+              style="position: relative;"
             >
-              <span class="flex h-5 w-5 shrink-0 items-center justify-center text-slate-400 group-hover:text-white group-[.active-link]:text-white transition-colors" [innerHTML]="obtenerSvgIcono(opcion.icono)"></span>
-              <span class="truncate">{{ opcion.texto }}</span>
+              <span
+                class="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                style="background: rgba(255,255,255,0.12);"
+              ></span>
+              <span class="relative flex h-5 w-5 shrink-0 items-center justify-center text-sky-200/70 group-hover:text-white group-[.active-link]:text-white transition-colors duration-200" [innerHTML]="obtenerSvgIcono(opcion.icono)"></span>
+              <span class="relative truncate">{{ opcion.texto }}</span>
             </a>
           }
         </nav>
 
         <!-- Perfil de Usuario en Barra Lateral -->
-        <div class="border-t border-slate-800/80 bg-slate-950/60 p-4">
-          <div class="flex items-center gap-3 rounded-xl bg-slate-800/60 p-3 border border-slate-700/60">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 font-extrabold text-xs text-marca-400 border border-slate-600/80 shadow-xs">
+        <div class="p-4" style="border-top: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.08);">
+          <div class="flex items-center gap-3 rounded-2xl p-3" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white font-extrabold text-xs text-marca-700 shadow-sm">
               {{ inicialesUsuario() }}
             </div>
             <div class="min-w-0 flex-1">
               <p class="truncate text-xs font-bold text-white">{{ auth.usuario()?.nombre_completo }}</p>
-              <p class="truncate text-[11px] font-semibold text-marca-400">{{ etiquetaRol() }}</p>
+              <p class="truncate text-[11px] font-semibold text-sky-200">{{ etiquetaRol() }}</p>
             </div>
           </div>
           <div class="mt-3 grid grid-cols-2 gap-2">
             <a
               routerLink="/mi-cuenta"
               (click)="menuAbierto.set(false)"
-              class="flex items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/70 px-2.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition shadow-2xs"
+              class="flex items-center justify-center rounded-xl px-2.5 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-all duration-200 shadow-2xs"
+              style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);"
             >
               Mi cuenta
             </a>
             <button
               type="button"
               (click)="auth.cerrarSesion()"
-              class="flex items-center justify-center rounded-xl border border-rose-900/60 bg-rose-950/30 px-2.5 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/60 hover:text-rose-100 transition shadow-2xs"
+              class="flex items-center justify-center rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-100 hover:bg-rose-600/30 transition-all duration-200 shadow-2xs"
+              style="background: rgba(225,29,72,0.2); border: 1px solid rgba(255,255,255,0.2);"
             >
               Salir
             </button>
@@ -128,16 +138,17 @@ interface OpcionMenu {
         </div>
       </aside>
 
-      <!-- Área Principal con Top Header -->
+      <!-- Área Principal con Top Header Luminoso -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <!-- Barra Superior Limpia y Espaciosa -->
+        <!-- Barra Superior Clara con Glassmorphism -->
         <header
-          class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/90 bg-white/90 px-5 sm:px-8 backdrop-blur-md"
+          class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-sky-100/90 px-5 sm:px-8"
+          style="background: rgba(244,249,253,0.85); backdrop-filter: blur(16px) saturate(1.3);"
         >
           <div class="flex items-center gap-4">
             <button
               type="button"
-              class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 lg:hidden transition"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200 text-sky-700 hover:bg-sky-50 hover:border-sky-300 lg:hidden transition-all duration-200"
               (click)="alternarMenu()"
               [attr.aria-expanded]="menuAbierto()"
               aria-label="Abrir menú"
@@ -148,35 +159,34 @@ interface OpcionMenu {
             </button>
 
             <div class="hidden sm:flex items-center gap-3">
-              <div class="h-9 w-9 rounded-xl bg-white p-0.5 border border-slate-200 shadow-2xs flex items-center justify-center">
+              <div class="h-9 w-9 rounded-xl bg-white p-0.5 border border-sky-200 shadow-sm flex items-center justify-center">
                 <img src="/logo.png" alt="Pasabocas Frito Mix" class="h-full w-full object-contain" />
               </div>
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block leading-none">Sistema de Control</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 block leading-none">Sistema de Control</span>
                 <p class="text-sm font-extrabold text-slate-900 mt-0.5">DATACONTROL <span class="font-normal text-slate-500">· Pasabocas Frito Mix</span></p>
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-3 sm:gap-4">
-            <div class="hidden md:flex items-center gap-2 rounded-xl bg-slate-100/80 border border-slate-200/70 px-3.5 py-1.5 text-xs font-semibold text-slate-600">
-              <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div class="hidden md:flex items-center gap-2 rounded-xl bg-white/80 border border-sky-200/80 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs" style="backdrop-filter: blur(8px);">
+              <svg class="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span class="capitalize">{{ fechaActual | date: 'EEEE, d MMMM yyyy' }}</span>
             </div>
 
             <div class="flex items-center gap-2.5">
-              <!-- Avisos de planta: badge + panel; la alarma la dispara el servicio -->
               <app-campana-avisos />
-              <span class="hidden rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 border border-slate-200/80 sm:inline-block">
+              <span class="hidden rounded-xl bg-gradient-to-r from-sky-50 to-blue-50 px-3 py-1.5 text-xs font-bold text-sky-900 border border-sky-200/80 sm:inline-block">
                 {{ etiquetaRol() }}
               </span>
             </div>
           </div>
         </header>
 
-        <!-- Contenedor Principal con Espaciado Generoso -->
+        <!-- Contenedor Principal -->
         <main class="min-w-0 flex-1 p-5 sm:p-7 lg:p-9 max-w-7xl w-full mx-auto">
           <div [@animacionRuta]="prepararRuta(salida)">
             <router-outlet #salida="outlet" />
@@ -187,6 +197,17 @@ interface OpcionMenu {
 
     <app-avisos />
   `,
+  styles: `
+    :host ::ng-deep .active-link {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+      color: white !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 16px rgba(56,189,248,0.35), 0 0 0 1px rgba(255,255,255,0.2) inset;
+    }
+    :host ::ng-deep .active-link span {
+      color: white !important;
+    }
+  `,
 })
 export class ShellComponent {
   protected readonly auth = inject(AuthService);
@@ -196,8 +217,6 @@ export class ShellComponent {
   protected readonly fechaActual = new Date();
 
   constructor() {
-    // El marco solo existe cuando hay sesión: aquí se empieza a vigilar si
-    // llegan avisos de planta (y con ellos, la alarma sonora).
     this.avisosPlanta.iniciar();
   }
 
@@ -234,10 +253,6 @@ export class ShellComponent {
     this.menuAbierto.update((abierto) => !abierto);
   }
 
-  /**
-   * Devuelve un identificador de la ruta activa para que la animación se
-   * dispare al cambiar de pantalla (cada ruta produce un valor distinto).
-   */
   protected prepararRuta(salida: RouterOutlet): string {
     return salida?.isActivated
       ? salida.activatedRoute.snapshot.url.map((s) => s.path).join('/')
@@ -265,4 +280,3 @@ export class ShellComponent {
     }
   }
 }
-

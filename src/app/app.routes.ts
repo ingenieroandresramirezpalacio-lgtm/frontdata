@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
 
 import { rolGuard, sesionGuard } from './core/guards/sesion.guard';
 import { ShellComponent } from './layout/shell.component';

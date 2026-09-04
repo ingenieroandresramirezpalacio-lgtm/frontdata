@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 
-import { Rol, UsuarioGuardar } from '../../core/modelos/identidad.model';
+import type { Rol, UsuarioGuardar } from '../../core/modelos/identidad.model';
 import { NotificacionesService } from '../../core/servicios/notificaciones.service';
 import { UsuariosService } from '../../core/servicios/usuarios.service';
 import { BotonComponent } from '../../ui/boton.component';

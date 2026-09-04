@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export type TonoIndicador = 'neutral' | 'marca' | 'verde' | 'azul' | 'ambar' | 'morado' | 'rojo';
 
 /**
- * KPI Métrico Industrial: visualización de datos numéricos con tipografía
+ * KPI Métrico Futurista: visualización de datos numéricos con tipografía
  * monoespaciada tabular de alta legibilidad, icono temático y estado descriptivo.
  */
 @Component({
@@ -13,16 +13,21 @@ export type TonoIndicador = 'neutral' | 'marca' | 'verde' | 'azul' | 'ambar' | '
   imports: [DecimalPipe],
   template: `
     <div
-      class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 hover:shadow-sm"
+      class="group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white/70 p-5 shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+      style="backdrop-filter: blur(8px);"
       [class]="bordeContenedor()"
     >
+      <!-- Hover glow effect -->
+      <div class="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full opacity-0 group-hover:opacity-40 transition-opacity duration-500"
+           [style]="glowStyle()"></div>
+
       <!-- Top header con título y badge de tono -->
       <div class="flex items-start justify-between gap-3">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 leading-tight">
+        <p class="text-xs font-bold uppercase tracking-wider text-stone-500 leading-tight">
           {{ nombre() }}
         </p>
         <div
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 group-hover:shadow-md"
           [class]="fondoIcono()"
         >
           <span [class]="colorIcono()" [innerHTML]="svgIcono()"></span>
@@ -33,20 +38,20 @@ export type TonoIndicador = 'neutral' | 'marca' | 'verde' | 'azul' | 'ambar' | '
       <div class="mt-4">
         @if (valor() === null || valor() === undefined) {
           <div class="flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-slate-300">—</span>
+            <span class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-stone-300">—</span>
           </div>
           @if (faltante()) {
-            <p class="mt-2 text-xs font-medium text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 inline-block">
+            <p class="mt-2 text-xs font-medium text-stone-400 bg-calido-50 px-2.5 py-1 rounded-lg border border-calido-100 inline-block">
               {{ faltante() }}
             </p>
           }
         } @else {
           <div class="flex items-baseline gap-2 flex-wrap">
-            <span class="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-slate-900 tabular-nums">
+            <span class="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-stone-900 tabular-nums">
               {{ valor() | number: '1.0-2' }}
             </span>
             @if (unidad()) {
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/60">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500 bg-calido-100/60 px-2 py-0.5 rounded-lg border border-calido-200/40">
                 {{ unidad() }}
               </span>
             }
@@ -55,7 +60,7 @@ export type TonoIndicador = 'neutral' | 'marca' | 'verde' | 'azul' | 'ambar' | '
       </div>
 
       @if (subtexto()) {
-        <p class="mt-3 text-xs text-slate-500 font-medium border-t border-slate-100 pt-2.5">
+        <p class="mt-3 text-xs text-stone-500 font-medium border-t border-calido-100/60 pt-2.5">
           {{ subtexto() }}
         </p>
       }
@@ -71,41 +76,60 @@ export class IndicadorComponent {
   readonly tono = input<TonoIndicador>('neutral');
   readonly icono = input<string>('');
 
+  protected readonly glowStyle = computed(() => {
+    switch (this.tono()) {
+      case 'marca':
+        return 'background: radial-gradient(circle, rgba(242,111,19,0.3) 0%, transparent 70%);';
+      case 'verde':
+        return 'background: radial-gradient(circle, rgba(52,211,153,0.3) 0%, transparent 70%);';
+      case 'azul':
+        return 'background: radial-gradient(circle, rgba(56,189,248,0.3) 0%, transparent 70%);';
+      case 'ambar':
+        return 'background: radial-gradient(circle, rgba(245,158,11,0.3) 0%, transparent 70%);';
+      case 'morado':
+        return 'background: radial-gradient(circle, rgba(129,140,248,0.3) 0%, transparent 70%);';
+      case 'rojo':
+        return 'background: radial-gradient(circle, rgba(244,63,94,0.3) 0%, transparent 70%);';
+      default:
+        return 'background: radial-gradient(circle, rgba(180,140,100,0.2) 0%, transparent 70%);';
+    }
+  });
+
   protected readonly bordeContenedor = computed(() => {
     switch (this.tono()) {
       case 'marca':
-        return 'border-slate-200/90 hover:border-marca-300';
+        return 'border-calido-200/60 hover:border-marca-300/60';
       case 'verde':
-        return 'border-slate-200/90 hover:border-emerald-300';
+        return 'border-calido-200/60 hover:border-emerald-300/60';
       case 'azul':
-        return 'border-slate-200/90 hover:border-sky-300';
+        return 'border-calido-200/60 hover:border-sky-300/60';
       case 'ambar':
-        return 'border-slate-200/90 hover:border-amber-300';
+        return 'border-calido-200/60 hover:border-amber-300/60';
       case 'morado':
-        return 'border-slate-200/90 hover:border-indigo-300';
+        return 'border-calido-200/60 hover:border-indigo-300/60';
       case 'rojo':
-        return 'border-slate-200/90 hover:border-rose-300';
+        return 'border-calido-200/60 hover:border-rose-300/60';
       default:
-        return 'border-slate-200/90 hover:border-slate-300';
+        return 'border-calido-200/60 hover:border-calido-300';
     }
   });
 
   protected readonly fondoIcono = computed(() => {
     switch (this.tono()) {
       case 'marca':
-        return 'bg-marca-50 border border-marca-200/60';
+        return 'bg-gradient-to-br from-marca-50 to-amber-50 border border-marca-200/40';
       case 'verde':
-        return 'bg-emerald-50 border border-emerald-200/60';
+        return 'bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/40';
       case 'azul':
-        return 'bg-sky-50 border border-sky-200/60';
+        return 'bg-gradient-to-br from-sky-50 to-blue-50 border border-sky-200/40';
       case 'ambar':
-        return 'bg-amber-50 border border-amber-200/60';
+        return 'bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200/40';
       case 'morado':
-        return 'bg-indigo-50 border border-indigo-200/60';
+        return 'bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200/40';
       case 'rojo':
-        return 'bg-rose-50 border border-rose-200/60';
+        return 'bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200/40';
       default:
-        return 'bg-slate-100 border border-slate-200/70';
+        return 'bg-gradient-to-br from-calido-100 to-calido-50 border border-calido-200/40';
     }
   });
 
@@ -124,7 +148,7 @@ export class IndicadorComponent {
       case 'rojo':
         return 'text-rose-600';
       default:
-        return 'text-slate-500';
+        return 'text-stone-500';
     }
   });
 
@@ -158,5 +182,3 @@ export class IndicadorComponent {
     return '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>';
   });
 }
-
-

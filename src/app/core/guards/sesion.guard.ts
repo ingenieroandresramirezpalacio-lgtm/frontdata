@@ -1,8 +1,9 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import type { CanActivateFn} from '@angular/router';
+import { Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 
-import { CodigoRol } from '../modelos/identidad.model';
+import type { CodigoRol } from '../modelos/identidad.model';
 import { AuthService } from '../servicios/auth.service';
 import { NotificacionesService } from '../servicios/notificaciones.service';
 

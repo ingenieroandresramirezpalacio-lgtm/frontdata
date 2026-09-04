@@ -4,8 +4,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
-import { ItemCatalogo } from '../../core/modelos/catalogos.model';
-import { DetalleOrden, RegistroHornoGuardar } from '../../core/modelos/produccion.model';
+import type { ItemCatalogo } from '../../core/modelos/catalogos.model';
+import type { DetalleOrden, RegistroHornoGuardar } from '../../core/modelos/produccion.model';
 import { AuthService } from '../../core/servicios/auth.service';
 import { CatalogosService } from '../../core/servicios/catalogos.service';
 import { NotificacionesService } from '../../core/servicios/notificaciones.service';

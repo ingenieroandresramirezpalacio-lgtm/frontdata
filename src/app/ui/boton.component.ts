@@ -4,8 +4,7 @@ export type VarianteBoton = 'primario' | 'secundario' | 'peligro' | 'texto' | 'a
 export type TamanoBoton = 'normal' | 'grande' | 'pequeno';
 
 /**
- * Botón industrial de alto contraste y ergonomía táctil.
- * Cumple con objetivos táctiles de 44px+ para uso en planta con guantes.
+ * Botón futurista en Azul Cálido / Zafiro de alto contraste y ergonomía táctil.
  */
 @Component({
   selector: 'app-boton',
@@ -53,21 +52,21 @@ export class BotonComponent {
 
   protected readonly clases = computed(() => {
     const base =
-      'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ' +
+      'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 ' +
       'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 select-none ' +
-      'active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2';
+      'active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2';
 
     const porVariante: Record<VarianteBoton, string> = {
       primario:
-        'rounded-xl bg-gradient-to-b from-marca-500 to-marca-600 text-white shadow-sm hover:from-marca-600 hover:to-marca-700 hover:shadow shadow-marca-600/20 outline-marca-600 border border-marca-600/60',
+        'rounded-2xl bg-gradient-to-b from-sky-500 to-marca-600 text-white shadow-md hover:from-sky-600 hover:to-marca-700 hover:shadow-lg hover:shadow-sky-500/25 outline-sky-600 border border-sky-400/40',
       secundario:
-        'rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 outline-slate-400',
+        'rounded-2xl border border-sky-200/90 bg-white/90 text-sky-900 shadow-xs hover:bg-sky-50 hover:border-sky-300 hover:text-sky-950 outline-sky-400',
       acento:
-        'rounded-xl bg-slate-900 text-white shadow-sm hover:bg-slate-800 outline-slate-800 border border-slate-800',
+        'rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 text-white shadow-sm hover:from-slate-700 hover:to-slate-800 outline-slate-800 border border-slate-700/40',
       peligro:
-        'rounded-xl bg-rose-600 text-white shadow-xs hover:bg-rose-700 hover:shadow-sm outline-rose-600 border border-rose-700/60',
+        'rounded-2xl bg-gradient-to-b from-rose-500 to-rose-600 text-white shadow-sm hover:from-rose-600 hover:to-rose-700 hover:shadow-md hover:shadow-rose-500/25 outline-rose-600 border border-rose-500/40',
       texto:
-        'rounded-lg text-marca-700 hover:bg-marca-50/80 hover:text-marca-800 outline-marca-600 px-2 py-1',
+        'rounded-xl text-sky-700 hover:bg-sky-50/80 hover:text-sky-800 outline-sky-600 px-2 py-1',
     };
 
     const porTamano: Record<TamanoBoton, string> = {
@@ -84,4 +83,3 @@ export class BotonComponent {
     ].join(' ');
   });
 }
-

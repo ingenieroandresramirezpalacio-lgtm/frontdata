@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay, tap } from 'rxjs';
+import type { Observable} from 'rxjs';
+import { shareReplay, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import {
+import type {
   CatalogoGuardar,
   ConfiguracionPlanta,
   DensidadVigente,

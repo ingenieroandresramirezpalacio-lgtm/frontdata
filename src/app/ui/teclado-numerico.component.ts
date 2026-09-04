@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 /**
- * Teclado numérico en pantalla, pensado para la planta: teclas grandes, sin
- * necesidad de teclado físico y con la coma decimal a mano.
+ * Teclado numérico en pantalla futurista cálido, pensado para la planta: teclas grandes,
+ * glassmorphism, sin necesidad de teclado físico y con la coma decimal a mano.
  *
  * El valor se maneja como TEXTO para poder escribir "12." mientras se teclea
  * y evitar los saltos raros de los campos numéricos. Quien lo usa convierte
@@ -17,10 +17,11 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
   template: `
     <div class="mx-auto max-w-sm">
       <!-- Visor -->
-      <div class="rounded-3xl border border-slate-200 bg-slate-50/70 px-5 py-6 text-center">
-        <p class="text-6xl font-extrabold text-slate-900 tabular-nums">{{ valor() || '0' }}</p>
+      <div class="rounded-3xl border border-calido-200/80 p-6 text-center shadow-inner relative overflow-hidden"
+           style="background: linear-gradient(135deg, rgba(250,245,238,0.9) 0%, rgba(255,249,240,0.7) 100%); backdrop-filter: blur(8px);">
+        <p class="text-6xl font-extrabold text-stone-900 tabular-nums font-mono tracking-tight">{{ valor() || '0' }}</p>
         @if (unidad()) {
-          <span class="mt-1 block text-xs font-extrabold uppercase tracking-widest text-slate-400">
+          <span class="mt-1.5 inline-block rounded-full bg-marca-50 px-3 py-0.5 text-xs font-extrabold uppercase tracking-widest text-marca-700 border border-marca-200/50">
             {{ unidad() }}
           </span>
         }
@@ -62,13 +63,13 @@ export class TecladoNumericoComponent {
   protected readonly teclas = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
   protected readonly claseTecla =
-    'flex h-14 items-center justify-center rounded-2xl border border-slate-200 bg-white text-2xl ' +
-    'font-extrabold text-slate-700 shadow-2xs transition hover:border-marca-400 hover:bg-marca-50 ' +
-    'hover:text-marca-800 active:scale-95 active:bg-marca-100';
+    'flex h-14 items-center justify-center rounded-2xl border border-calido-200/80 bg-white/80 text-2xl ' +
+    'font-extrabold text-stone-800 shadow-2xs transition-all duration-150 hover:border-marca-400 hover:bg-marca-50 ' +
+    'hover:text-marca-800 hover:shadow-sm active:scale-95 active:bg-marca-100 font-mono';
 
   protected readonly claseTeclaAccion =
-    'flex h-14 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 ' +
-    'text-slate-500 shadow-2xs transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 active:scale-95';
+    'flex h-14 items-center justify-center rounded-2xl border border-calido-200/80 bg-calido-100/60 ' +
+    'text-stone-500 shadow-2xs transition-all duration-150 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 active:scale-95';
 
   protected pulsar(digito: string): void {
     const actual = this.valor();

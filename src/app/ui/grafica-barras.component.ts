@@ -7,7 +7,7 @@ export interface BarraDato {
 }
 
 /**
- * Gráfica de barras horizontales optimizada para producción industrial.
+ * Gráfica de barras horizontales optimizada para producción industrial con diseño futurista cálido.
  */
 @Component({
   selector: 'app-grafica-barras',
@@ -15,29 +15,31 @@ export interface BarraDato {
   imports: [DecimalPipe],
   template: `
     @if (datos().length === 0) {
-      <div class="py-8 text-center">
-        <p class="text-sm font-medium text-slate-400">Todavía no hay datos para mostrar.</p>
+      <div class="py-8 text-center anim-entrada">
+        <p class="text-sm font-medium text-stone-400">Todavía no hay datos para mostrar.</p>
       </div>
     } @else {
-      <ul class="space-y-4">
+      <ul class="space-y-4 escalona">
         @for (dato of datos(); track dato.etiqueta) {
           <li class="group">
             <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-              <span class="font-semibold text-slate-800 tracking-tight">{{ dato.etiqueta }}</span>
+              <span class="font-semibold text-stone-800 tracking-tight group-hover:text-marca-700 transition-colors duration-200">{{ dato.etiqueta }}</span>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono font-bold text-marca-700 bg-marca-50 px-2 py-0.5 rounded-md border border-marca-200/60">
+                <span class="text-xs font-mono font-bold text-marca-700 bg-gradient-to-r from-marca-50 to-amber-50 px-2.5 py-0.5 rounded-lg border border-marca-200/50 shadow-2xs">
                   {{ porcentaje(dato.valor) | number: '1.0-1' }}%
                 </span>
-                <span class="font-mono font-bold text-slate-700 tabular-nums text-xs">
+                <span class="font-mono font-bold text-stone-700 tabular-nums text-xs">
                   {{ dato.valor | number: '1.0-2' }} {{ unidad() }}
                 </span>
               </div>
             </div>
-            <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100 p-0.5 ring-1 ring-inset ring-slate-200/60">
+            <div class="h-3.5 w-full overflow-hidden rounded-full bg-calido-100/80 p-0.5 ring-1 ring-inset ring-calido-200/60 shadow-inner">
               <div
-                class="h-full rounded-full bg-gradient-to-r from-marca-500 to-amber-500 transition-all duration-500 ease-out shadow-xs"
+                class="h-full rounded-full bg-gradient-to-r from-marca-500 via-amber-500 to-orange-400 transition-all duration-700 ease-out shadow-sm relative overflow-hidden"
                 [style.width.%]="porcentaje(dato.valor)"
-              ></div>
+              >
+                <div class="absolute inset-0 anim-shimmer"></div>
+              </div>
             </div>
           </li>
         }
@@ -58,4 +60,3 @@ export class GraficaBarrasComponent {
     return maximo > 0 ? (Number(valor) / maximo) * 100 : 0;
   }
 }
-

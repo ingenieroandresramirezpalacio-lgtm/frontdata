@@ -1,15 +1,16 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import {
+import { CACHE } from '../interceptores/cache.interceptor';
+import type {
   FilaBache,
   FiltrosAnalisis,
   Indicadores,
   IndicadoresCategoria,
 } from '../modelos/analitica.model';
-import { Usuario } from '../modelos/identidad.model';
+import type { Usuario } from '../modelos/identidad.model';
 
 @Injectable({ providedIn: 'root' })
 export class AnaliticaService {
@@ -34,7 +35,9 @@ export class AnaliticaService {
 
   /** Supervisores disponibles para el filtro (viven en el modulo Identidad). */
   supervisores(): Observable<Usuario[]> {
-    return this.http.get<Usuario[]>(`${environment.apiUrl}/usuarios/supervisores`);
+    return this.http.get<Usuario[]>(`${environment.apiUrl}/usuarios/supervisores`, {
+      context: new HttpContext().set(CACHE, 60_000), // 1 min: supervisores cambian poco
+    });
   }
 
   /**

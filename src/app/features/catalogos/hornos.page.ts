@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
-import { Horno, HornoGuardar, ItemCatalogo } from '../../core/modelos/catalogos.model';
+import type { Horno, HornoGuardar, ItemCatalogo } from '../../core/modelos/catalogos.model';
 import { CatalogosService } from '../../core/servicios/catalogos.service';
 import { NotificacionesService } from '../../core/servicios/notificaciones.service';
 import { BotonComponent } from '../../ui/boton.component';

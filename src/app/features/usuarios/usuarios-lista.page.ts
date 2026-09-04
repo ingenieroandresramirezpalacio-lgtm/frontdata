@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Usuario } from '../../core/modelos/identidad.model';
+import type { Usuario } from '../../core/modelos/identidad.model';
 import { AuthService } from '../../core/servicios/auth.service';
 import { NotificacionesService } from '../../core/servicios/notificaciones.service';
 import { UsuariosService } from '../../core/servicios/usuarios.service';
