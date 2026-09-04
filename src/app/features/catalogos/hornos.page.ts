@@ -10,14 +10,9 @@ import { NotificacionesService } from '../../core/servicios/notificaciones.servi
 import { BotonComponent } from '../../ui/boton.component';
 import { CargandoComponent } from '../../ui/cargando.component';
 import { ConfirmarComponent } from '../../ui/confirmar.component';
-import { TarjetaComponent } from '../../ui/tarjeta.component';
 
 /**
- * Hornos: que categorias puede producir cada uno, si sirve para
- * exportacion y como esta calibrado su tanque de aceite.
- *
- * La calibracion es lo que permite convertir los centimetros que mide el
- * operario en litros, y de ahi (con la densidad) en kilos de aceite.
+ * Hornos: categorías que produce, exportación y calibración de tanque de aceite.
  */
 @Component({
   selector: 'app-hornos',
@@ -26,183 +21,264 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
     ReactiveFormsModule,
     RouterLink,
     DecimalPipe,
-    TarjetaComponent,
     BotonComponent,
     CargandoComponent,
     ConfirmarComponent,
   ],
   template: `
-    <div class="mx-auto max-w-4xl space-y-6">
-      <header>
-        <a routerLink="/catalogos" class="text-sm font-semibold text-marca-700 hover:underline"
-          >← Volver a catálogos</a
-        >
-        <h1 class="mt-2 text-2xl font-bold text-slate-800">Hornos</h1>
+    <div class="mx-auto max-w-6xl space-y-8">
+      <!-- Encabezado Espacioso -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+        <div>
+          <a routerLink="/catalogos" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition mb-2">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Volver a Catálogos Maestros
+          </a>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center gap-3">
+            <span>Líneas y Hornos de Fritura</span>
+            <span class="rounded-full bg-sky-100 px-3 py-0.5 text-xs font-extrabold text-sky-800 border border-sky-200">
+              {{ hornos().length }} hornos
+            </span>
+          </h1>
+          <p class="mt-1 text-sm text-slate-500 font-medium">
+            Configuración de capacidad por línea, aptitud para exportación y calibración geométrica de tanques.
+          </p>
+        </div>
       </header>
 
-      <app-tarjeta [titulo]="editando() ? 'Corregir horno' : 'Agregar horno'">
-        <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-5">
-          <div class="grid gap-4 sm:grid-cols-2">
+      <!-- Formulario Espacioso -->
+      <div class="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
+        <div class="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700 text-sm">
+              {{ editando() ? '✏️' : '♨️' }}
+            </span>
+            {{ editando() ? 'Corregir Configuración de Horno' : 'Agregar Nueva Línea / Horno' }}
+          </h2>
+          @if (editando()) {
+            <span class="rounded-md bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+              Modo Edición
+            </span>
+          }
+        </div>
+
+        <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-6">
+          <!-- Fila 1: Nombre y Tipo de Aceite -->
+          <div class="grid gap-6 md:grid-cols-2">
             <div>
-              <label class="etiqueta" for="nombre">Nombre</label>
-              <input id="nombre" type="text" class="campo" formControlName="nombre" />
+              <label class="etiqueta text-xs font-bold text-slate-700 mb-1.5 block" for="nombre">Nombre de la Línea / Horno</label>
+              <input id="nombre" type="text" placeholder="Ej. Horno Continuo 1" class="campo" formControlName="nombre" />
             </div>
             <div>
-              <label class="etiqueta" for="tipo_aceite">Tipo de aceite</label>
+              <label class="etiqueta text-xs font-bold text-slate-700 mb-1.5 block" for="tipo_aceite">Tipo de Aceite Utilizado</label>
               <input
                 id="tipo_aceite"
                 type="text"
                 class="campo"
                 formControlName="tipo_aceite"
-                placeholder="LS, Palma…"
+                placeholder="Ej. Palma Saborizado, Alto Oleico…"
               />
             </div>
           </div>
 
-          <fieldset class="rounded-lg border border-slate-200 p-4">
-            <legend class="px-1 text-sm font-semibold text-slate-700">
-              Categorías que puede producir
-            </legend>
+          <!-- Fila 2: Categorías Permitidas -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-1.5">
+              🏷️ Categorías que puede producir este horno
+            </h3>
             <div class="flex flex-wrap gap-3">
               @for (categoria of categorias(); track categoria.id) {
-                <label class="flex items-center gap-2 text-sm font-medium">
+                <label
+                  class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all select-none"
+                  [class.bg-sky-500]="categoriasElegidas().includes(categoria.id)"
+                  [class.text-white]="categoriasElegidas().includes(categoria.id)"
+                  [class.border-sky-600]="categoriasElegidas().includes(categoria.id)"
+                  [class.bg-white]="!categoriasElegidas().includes(categoria.id)"
+                  [class.text-slate-700]="!categoriasElegidas().includes(categoria.id)"
+                  [class.border-slate-200]="!categoriasElegidas().includes(categoria.id)"
+                >
                   <input
                     type="checkbox"
-                    class="h-4 w-4"
+                    class="sr-only"
                     [checked]="categoriasElegidas().includes(categoria.id)"
                     (change)="alternarCategoria(categoria.id)"
                   />
-                  {{ categoria.nombre }}
+                  <span>{{ categoria.nombre }}</span>
                 </label>
               }
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset class="rounded-lg border border-slate-200 p-4">
-            <legend class="px-1 text-sm font-semibold text-slate-700">
-              Calibración del tanque de aceite
-            </legend>
-            <div class="grid gap-4 sm:grid-cols-2">
+          <!-- Fila 3: Calibración del Tanque -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 space-y-4">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              📐 Calibración del Tanque de Aceite
+            </h3>
+            <div class="grid gap-6 md:grid-cols-2">
               <div>
-                <label class="etiqueta" for="diametro">Diámetro del tanque (cm)</label>
+                <label class="etiqueta text-xs font-bold text-slate-700 mb-1 block" for="diametro">
+                  Diámetro del Tanque (cm)
+                </label>
                 <input
                   id="diametro"
                   type="number"
                   inputmode="decimal"
                   step="0.01"
                   min="0"
-                  class="campo"
+                  placeholder="Ej. 120.5"
+                  class="campo font-mono"
                   formControlName="tanque_diametro_cm"
                 />
-                <p class="ayuda">La app estima los litros por cm asumiendo un cilindro.</p>
+                <p class="mt-1 text-[11px] text-slate-500 font-medium">
+                  La app estima los litros por cm asumiendo un tanque cilíndrico.
+                </p>
               </div>
               <div>
-                <label class="etiqueta" for="litros_cm">Litros por cm (medición real)</label>
+                <label class="etiqueta text-xs font-bold text-slate-700 mb-1 block" for="litros_cm">
+                  Litros por cm (Medición Real Calibrada)
+                </label>
                 <input
                   id="litros_cm"
                   type="number"
                   inputmode="decimal"
                   step="0.0001"
                   min="0"
-                  class="campo"
+                  placeholder="Ej. 11.34"
+                  class="campo font-mono"
                   formControlName="litros_por_cm_manual"
                 />
-                <p class="ayuda">Si lo llenas, este valor manda sobre el diámetro.</p>
+                <p class="mt-1 text-[11px] text-slate-500 font-medium">
+                  Si se especifica este valor, tiene prioridad sobre el diámetro teórico.
+                </p>
               </div>
             </div>
-          </fieldset>
+          </div>
 
-          <div class="flex flex-wrap items-center gap-5">
-            <label class="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" formControlName="apto_exportacion" class="h-4 w-4" />
-              Apto para exportación
+          <!-- Fila 4: Flags de Estado -->
+          <div class="flex flex-wrap items-center gap-6 pt-1">
+            <label class="flex items-center gap-3 text-xs font-bold text-slate-800 cursor-pointer select-none">
+              <input type="checkbox" formControlName="apto_exportacion" class="h-5 w-5 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Apto para Exportación</span>
             </label>
-            <label class="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" formControlName="activo" class="h-4 w-4" />
-              Activo
+            <label class="flex items-center gap-3 text-xs font-bold text-slate-800 cursor-pointer select-none">
+              <input type="checkbox" formControlName="activo" class="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>Horno Activo para Producción</span>
             </label>
           </div>
 
-          <div class="flex flex-wrap gap-3">
-            <app-boton tipo="submit" [cargando]="enviando()">
-              {{ editando() ? 'Guardar' : 'Agregar' }}
+          <!-- Acciones -->
+          <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+            <app-boton tipo="submit" variante="primario" [cargando]="enviando()">
+              {{ editando() ? 'Guardar Cambios' : 'Registrar Horno' }}
             </app-boton>
             @if (editando()) {
               <app-boton variante="secundario" (click)="cancelarEdicion()">Cancelar</app-boton>
             }
           </div>
         </form>
-      </app-tarjeta>
+      </div>
 
-      <app-tarjeta [sinRelleno]="true">
+      <!-- Tabla de Hornos -->
+      <div class="rounded-3xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            Listado de Hornos Configurados
+          </h3>
+          <span class="text-xs text-slate-500 font-medium">
+            Total: {{ hornos().length }}
+          </span>
+        </div>
+
         @if (cargando()) {
-          <app-cargando />
+          <div class="p-8">
+            <app-cargando text="Cargando hornos…" />
+          </div>
         } @else {
           <div class="overflow-x-auto">
             <table class="tabla">
               <thead>
                 <tr>
-                  <th>Horno</th>
-                  <th>Categorías</th>
-                  <th>Aceite</th>
-                  <th>Litros/cm</th>
-                  <th>Estado</th>
-                  <th class="text-right">Acciones</th>
+                  <th class="py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-slate-500">Horno / Línea</th>
+                  <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-500">Categorías</th>
+                  <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-500">Aceite</th>
+                  <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-500 font-mono text-right">Litros / cm</th>
+                  <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-500">Estado</th>
+                  <th class="py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody class="divide-y divide-slate-100">
                 @for (horno of hornos(); track horno.id) {
-                  <tr>
-                    <td class="font-medium text-slate-800">
-                      {{ horno.nombre }}
-                      @if (horno.apto_exportacion) {
-                        <span class="block text-xs font-semibold text-sky-700">Exportación</span>
-                      }
+                  <tr class="hover:bg-sky-50/40 transition-colors">
+                    <td class="py-4 px-6 font-bold text-slate-900 text-sm">
+                      <div class="flex items-center gap-2">
+                        <span>{{ horno.nombre }}</span>
+                        @if (horno.apto_exportacion) {
+                          <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-200/80">
+                            ✈️ Exportación
+                          </span>
+                        }
+                      </div>
                     </td>
-                    <td>
-                      @for (categoria of horno.categorias; track categoria.id) {
-                        <span class="block text-sm">{{ categoria.nombre }}</span>
-                      } @empty {
-                        <span class="text-slate-400">—</span>
-                      }
+                    <td class="py-4 px-4">
+                      <div class="flex flex-wrap gap-1">
+                        @for (categoria of horno.categorias; track categoria.id) {
+                          <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                            {{ categoria.nombre }}
+                          </span>
+                        } @empty {
+                          <span class="text-xs text-slate-400 font-medium">Ninguna</span>
+                        }
+                      </div>
                     </td>
-                    <td>{{ horno.tipo_aceite || '—' }}</td>
-                    <td class="tabular-nums">
+                    <td class="py-4 px-4 font-medium text-xs text-slate-700">
+                      {{ horno.tipo_aceite || '—' }}
+                    </td>
+                    <td class="py-4 px-4 text-right font-mono font-bold text-xs text-slate-800">
                       @if (horno.litros_por_cm !== null) {
-                        {{ horno.litros_por_cm | number: '1.0-4' }}
+                        {{ horno.litros_por_cm | number: '1.0-4' }} L/cm
                       } @else {
-                        <span class="text-amber-700" title="Sin esto no se calculan los kg de aceite"
-                          >Sin calibrar</span
-                        >
+                        <span class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
+                          ⚠️ Sin calibrar
+                        </span>
                       }
                     </td>
-                    <td>
+                    <td class="py-4 px-4">
                       @if (horno.activo) {
-                        <span class="text-emerald-700">Activo</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200/60">
+                          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                          Activo
+                        </span>
                       } @else {
-                        <span class="text-slate-400">Inactivo</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500 border border-slate-200">
+                          <span class="h-2 w-2 rounded-full bg-slate-400"></span>
+                          Inactivo
+                        </span>
                       }
                     </td>
-                    <td class="space-x-3 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        class="font-semibold text-marca-700 hover:underline"
-                        (click)="editar(horno)"
-                      >
-                        Corregir
-                      </button>
-                      <button
-                        type="button"
-                        class="font-semibold text-red-600 hover:underline"
-                        (click)="aEliminar.set(horno)"
-                      >
-                        Eliminar
-                      </button>
+                    <td class="py-4 px-6 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2 justify-end">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-1 rounded-xl bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100 hover:text-sky-900 border border-sky-200/80 transition-all cursor-pointer"
+                          (click)="editar(horno)"
+                        >
+                          ✏️ Corregir
+                        </button>
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-1 rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 hover:text-rose-900 border border-rose-200/80 transition-all cursor-pointer"
+                          (click)="aEliminar.set(horno)"
+                        >
+                          🗑️ Eliminar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="6" class="px-5 py-8 text-center text-slate-400">
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-400 font-medium">
                       No hay hornos configurados.
                     </td>
                   </tr>
@@ -211,7 +287,7 @@ import { TarjetaComponent } from '../../ui/tarjeta.component';
             </table>
           </div>
         }
-      </app-tarjeta>
+      </div>
     </div>
 
     <app-confirmar

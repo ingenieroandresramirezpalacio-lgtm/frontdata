@@ -6,84 +6,119 @@ import { CatalogosService } from '../../core/servicios/catalogos.service';
 import { NotificacionesService } from '../../core/servicios/notificaciones.service';
 import { BotonComponent } from '../../ui/boton.component';
 import { CargandoComponent } from '../../ui/cargando.component';
-import { TarjetaComponent } from '../../ui/tarjeta.component';
 
 /**
  * Valores generales de la planta.
- *
- * El peso del bulto es imprescindible: sin el, el operario de horno no
- * puede guardar tandas (los kilos crudos salen de multiplicar bultos por
- * este peso).
  */
 @Component({
   selector: 'app-configuracion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, TarjetaComponent, BotonComponent, CargandoComponent],
+  imports: [ReactiveFormsModule, RouterLink, BotonComponent, CargandoComponent],
   template: `
-    <div class="mx-auto max-w-2xl space-y-6">
-      <header>
-        <a routerLink="/catalogos" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
-          Volver a catálogos
-        </a>
-        <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Configuración General de Planta</h1>
-        <p class="mt-1 text-sm text-slate-500 font-medium">Constantes de conversión y pesos estándar para cálculos de producción.</p>
+    <div class="mx-auto max-w-4xl space-y-8">
+      <!-- Encabezado Espacioso -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+        <div>
+          <a routerLink="/catalogos" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition mb-2">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Volver a Catálogos Maestros
+          </a>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center gap-3">
+            <span>Configuración General de Planta</span>
+          </h1>
+          <p class="mt-1 text-sm text-slate-500 font-medium">
+            Constantes globales de conversión y pesos estándar para cálculos automáticos de producción.
+          </p>
+        </div>
       </header>
 
       @if (cargando()) {
-        <app-cargando texto="Cargando configuración vigente…" />
+        <div class="p-8 rounded-3xl border border-slate-200/90 bg-white">
+          <app-cargando texto="Cargando configuración vigente…" />
+        </div>
       } @else {
-        <app-tarjeta>
+        <div class="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
           <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-6">
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-3">
-              <label class="etiqueta" for="bulto">Peso Estándar del Bulto de Papa Cruda (kg)</label>
-              <div class="flex items-center gap-3">
-                <input
-                  id="bulto"
-                  type="number"
-                  inputmode="decimal"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="Ej. 50.00"
-                  class="campo flex-1 font-mono font-bold text-slate-900 bg-white"
-                  formControlName="peso_estandar_bulto_kg"
-                />
-                <span class="rounded-xl bg-slate-200 px-3.5 py-2.5 font-mono text-xs font-bold text-slate-700">kg/bulto</span>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              <!-- Tarjeta Parámetro 1: Bulto Papa -->
+              <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6 space-y-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-800 text-base font-bold">
+                      🥔
+                    </span>
+                    <h2 class="text-sm font-bold text-slate-900">
+                      Peso Bulto Papa Cruda
+                    </h2>
+                  </div>
+                  <p class="text-xs text-slate-500 font-medium leading-relaxed mb-4">
+                    Con este valor se calculan automáticamente los kilos crudos de cada tanda al ingresar bultos.
+                  </p>
+                </div>
+                <div>
+                  <label class="etiqueta text-xs font-bold text-slate-700 mb-1 block" for="bulto">Peso Estándar (kg)</label>
+                  <div class="flex items-center gap-2">
+                    <input
+                      id="bulto"
+                      type="number"
+                      inputmode="decimal"
+                      step="0.01"
+                      min="0.01"
+                      placeholder="Ej. 50.00"
+                      class="campo flex-1 font-mono font-bold text-slate-900 bg-white"
+                      formControlName="peso_estandar_bulto_kg"
+                    />
+                    <span class="rounded-xl bg-slate-200 px-3 py-3 font-mono text-xs font-bold text-slate-700 shrink-0">kg/bulto</span>
+                  </div>
+                </div>
               </div>
-              <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                ℹ️ Con este valor se calculan automáticamente los kilos crudos de cada tanda. Modificarlo no altera registros históricos: cada tanda conserva el peso que estuvo vigente.
-              </p>
+
+              <!-- Tarjeta Parámetro 2: Canastilla Backup -->
+              <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6 space-y-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-800 text-base font-bold">
+                      🧺
+                    </span>
+                    <h2 class="text-sm font-bold text-slate-900">
+                      Peso Canastilla (General)
+                    </h2>
+                  </div>
+                  <p class="text-xs text-slate-500 font-medium leading-relaxed mb-4">
+                    Se utiliza como respaldo cuando un producto en particular no tiene asignado su propio peso específico.
+                  </p>
+                </div>
+                <div>
+                  <label class="etiqueta text-xs font-bold text-slate-700 mb-1 block" for="canastilla">Peso Estándar (kg)</label>
+                  <div class="flex items-center gap-2">
+                    <input
+                      id="canastilla"
+                      type="number"
+                      inputmode="decimal"
+                      step="0.01"
+                      min="0.01"
+                      placeholder="Ej. 10.00"
+                      class="campo flex-1 font-mono font-bold text-slate-900 bg-white"
+                      formControlName="peso_estandar_canastilla_kg"
+                    />
+                    <span class="rounded-xl bg-slate-200 px-3 py-3 font-mono text-xs font-bold text-slate-700 shrink-0">kg/canastilla</span>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-3">
-              <label class="etiqueta" for="canastilla">
-                Peso Estándar de Canastilla (kg) — Valor General
-              </label>
-              <div class="flex items-center gap-3">
-                <input
-                  id="canastilla"
-                  type="number"
-                  inputmode="decimal"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="Ej. 10.00"
-                  class="campo flex-1 font-mono font-bold text-slate-900 bg-white"
-                  formControlName="peso_estandar_canastilla_kg"
-                />
-                <span class="rounded-xl bg-slate-200 px-3.5 py-2.5 font-mono text-xs font-bold text-slate-700">kg/canastilla</span>
-              </div>
-              <p class="text-xs text-slate-500 font-medium leading-relaxed">
-                ℹ️ Se usa como respaldo cuando un producto no tiene su propio peso específico asignado.
-              </p>
-            </div>
-
-            <div class="pt-2">
+            <div class="pt-4 border-t border-slate-100 flex justify-end">
               <app-boton tipo="submit" variante="primario" tamano="grande" [cargando]="enviando()">
-                Guardar Configuración
+                Guardar Configuración General
               </app-boton>
             </div>
           </form>
-        </app-tarjeta>
+        </div>
       }
     </div>
   `,

@@ -242,6 +242,87 @@
     }
   }
 
+  /* Nuevas keyframes de alto impacto visual */
+  @keyframes dc-orb-1 {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    33% { transform: translate(40px, -60px) scale(1.15); }
+    66% { transform: translate(-30px, 30px) scale(0.9); }
+  }
+
+  @keyframes dc-orb-2 {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    50% { transform: translate(-50px, -40px) scale(1.2); }
+  }
+
+  @keyframes dc-orb-3 {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    50% { transform: translate(35px, 45px) scale(1.1); }
+  }
+
+  @keyframes dc-logo-float {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-8px) scale(1.03);
+    }
+  }
+
+  @keyframes dc-rotar-suave {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes dc-glow-pulse {
+    0%, 100% { opacity: 0.45; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.08); }
+  }
+
+  @keyframes dc-shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  @keyframes dc-aurora-sweep {
+    0% { transform: translateX(-100%) rotate(-10deg); opacity: 0; }
+    50% { opacity: 0.6; }
+    100% { transform: translateX(200%) rotate(-10deg); opacity: 0; }
+  }
+
+  @keyframes dc-shimmer-btn {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  @keyframes dc-glow-ring {
+    0%, 100% { transform: rotate(0deg) scale(1); filter: hue-rotate(0deg); }
+    50% { transform: rotate(180deg) scale(1.05); filter: hue-rotate(30deg); }
+  }
+
+  @keyframes dc-gradient-bg {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .anim-gradient-bg {
+    background-size: 300% 300% !important;
+    animation: dc-gradient-bg 12s ease infinite !important;
+  }
+
+  .anim-aurora {
+    animation: dc-aurora-sweep 9s ease-in-out infinite;
+  }
+
+  .anim-shimmer-btn {
+    animation: dc-shimmer-btn 3s ease-in-out infinite;
+  }
+
+  .anim-glow-ring {
+    animation: dc-glow-ring 12s linear infinite;
+  }
+
   /* Entrada de una pantalla completa. */
   .anim-pagina {
     animation: dc-subir 0.6s cubic-bezier(0.16, 0.84, 0.44, 1) both;
@@ -272,9 +353,38 @@
     animation: dc-flotar 4s ease-in-out infinite;
   }
 
+  .anim-logo-float {
+    animation: dc-logo-float 4.5s ease-in-out infinite;
+  }
+
+  .anim-rotar-lento {
+    animation: dc-rotar-suave 25s linear infinite;
+  }
+
+  .anim-glow-pulse {
+    animation: dc-glow-pulse 3.5s ease-in-out infinite;
+  }
+
+  .anim-orb-1 {
+    animation: dc-orb-1 14s ease-in-out infinite;
+  }
+
+  .anim-orb-2 {
+    animation: dc-orb-2 18s ease-in-out infinite;
+  }
+
+  .anim-orb-3 {
+    animation: dc-orb-3 12s ease-in-out infinite;
+  }
+
+  .anim-shake {
+    animation: dc-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
   .anim-deslizar {
     animation: dc-deslizar-derecha 0.5s cubic-bezier(0.16, 0.84, 0.44, 1) both;
   }
+
 
   /* Efecto shimmer para loading states */
   .anim-shimmer {
